@@ -48,7 +48,9 @@ export function BenefitsSection({
 }) {
   const shown = result?.items.filter((item) => item.status !== "NO") ?? [];
   const missed = result?.items.filter((item) => item.status === "NO") ?? [];
-  const yes = shown.filter((item) => item.status === "YES").length;
+  const yesItems = shown.filter((item) => item.status === "YES");
+  const restItems = [...shown.filter((item) => item.status !== "YES"), ...missed];
+  const yes = yesItems.length;
   return (
     <section aria-labelledby="benefits-title" className="rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -77,12 +79,25 @@ export function BenefitsSection({
 
       {result && (
         <>
-          {result.items.length > 0 && (
+          {/* 받을 수 있는 것만 먼저, 나머지(확인해 보세요 · 못 받아요)는 접어 둔다 (11/29 결과 화면 줄이기) */}
+          {yesItems.length > 0 && (
             <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {[...shown, ...missed].map((item) => (
+              {yesItems.map((item) => (
                 <BenefitCard key={item.key} item={item} base={result.probability} answers={answers} />
               ))}
             </ul>
+          )}
+          {restItems.length > 0 && (
+            <details className="mt-4" open={yesItems.length === 0}>
+              <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
+                나머지 혜택 {restItems.length}개 더 보기 <span className="font-normal">(확인해 보세요 · 상황에 따라 · 못 받아요)</span>
+              </summary>
+              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {restItems.map((item) => (
+                  <BenefitCard key={item.key} item={item} base={result.probability} answers={answers} />
+                ))}
+              </ul>
+            </details>
           )}
           <p className="mt-3 text-xs text-muted">{result.asOf} 기준 · 실제 대상 여부는 신청하는 곳에서 확정돼요</p>
         </>
