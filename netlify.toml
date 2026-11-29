@@ -1,5 +1,7 @@
 # Netlify 배포 설정 (사이트 fin-simul).
-# Next.js로 빌드하면 Netlify의 Next.js 어댑터(OpenNext)가 자동으로 붙어 서버 함수 · proxy(src/proxy.ts) · rewrites를 만든다.
+# Netlify의 Next.js 어댑터(OpenNext)가 서버 함수 · proxy(src/proxy.ts) · rewrites를 만든다.
+# 이 사이트는 어댑터가 저절로 붙지 않아서(.next를 정적 파일로만 올려 404) 아래 [[plugins]]로 적는다.
+# 버전은 package.json에 넣지 않는다 (넣지 않으면 Netlify가 빌드마다 최신 어댑터를 쓴다).
 # 백엔드 주소(BACKEND_URL)와 목업 스위치(NEXT_PUBLIC_API_MODE)는 빌드할 때 정해진다.
 # 넣을 값은 .env.example을 보고 Netlify 화면(Project configuration → Environment variables)에 넣는다.
 [build]
@@ -8,3 +10,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

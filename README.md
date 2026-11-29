@@ -57,7 +57,7 @@ chmod +x gradlew             # 압축(zip)으로 받은 폴더면 처음 한 번
 
 ## Netlify (fin-simul)
 
-- main에 합치면 운영, PR을 열면 미리보기(`deploy-preview-번호--fin-simul.netlify.app`)가 만들어져요. 빌드 설정은 `netlify.toml`이에요 (`npm run build`, Next.js 어댑터는 Netlify가 자동으로 붙여요).
+- main에 합치면 운영, PR을 열면 미리보기(`deploy-preview-번호--fin-simul.netlify.app`)가 만들어져요. 빌드 설정은 `netlify.toml`이에요 (`npm run build` + Next.js 어댑터 `@netlify/plugin-nextjs`).
 - 백엔드 주소(`BACKEND_URL`)와 목업 스위치(`NEXT_PUBLIC_API_MODE`)는 빌드할 때 정해져요. Netlify 화면의 Environment variables에 넣고 다시 배포해요. 백엔드 없이 띄우려면 `NEXT_PUBLIC_API_MODE=all-mock`.
 
 ## VS Code
