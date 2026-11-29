@@ -74,7 +74,7 @@ export function PlanSection({
   const changed = hasChanges(adjustments);
   const planChanged = hasChanges(planChanges(values, base));
   const [planOpen, setPlanOpen] = useState(false);
-  const specs = sliderSpecs(base, input.startMonth);
+  const specs = sliderSpecs(base, input.startMonth, input.expenses.monthlyRent);
   const actions = levers ? simpleActions(levers, currentProbability) : [];
 
   const { plans: basket, setPlans } = useSavedPlans();
