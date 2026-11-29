@@ -4,10 +4,11 @@
  * '계획 바꿔 보기' 막대를 움직이면 바꾼 계획으로 결과 전체를 다시 계산한다: POST /simulate(+adjustments).
  * 막대를 끄는 동안 요청이 쏟아지지 않게 마지막으로 움직이고 DELAY_MS 뒤에 한 번 부르고, 앞 요청은 멈춘다.
  * 새 결과가 올 때까지는 앞 결과를 그대로 보여 준다 (그래프가 깜빡이지 않게). 바꾼 값이 없으면 null.
+ * 보낼 요청(빈 adjustments는 빼기)은 features/plan/plan.ts의 adjustedRequest.
  */
 import { useEffect, useState } from "react";
 import { simulateScenario } from "@/features/plan/action-comparison";
-import { sameAdjustments } from "@/features/plan/plan";
+import { adjustedRequest } from "@/features/plan/plan";
 import { api, errorMessage, isAbortError } from "@/lib/api";
 import type { Adjustments, SimulateRequest, SimulationInput, YearMonth } from "@/lib/types";
 
@@ -16,9 +17,9 @@ export const DELAY_MS = 300;
 type Calculation = Awaited<ReturnType<typeof simulateScenario>>;
 
 export function useAdjustedResult(input: SimulationInput, adjustments: Adjustments, seed: number, scenario?: { moveMonth?: YearMonth; adjustments: Adjustments }) {
-  const changed = scenario ? !sameAdjustments(adjustments, scenario.adjustments) : Object.keys(adjustments).length > 0;
   const scope = JSON.stringify({ input, seed, scenario });
-  const key = changed ? JSON.stringify({ input, adjustments, seed }) : null;
+  const request = adjustedRequest(input, adjustments, seed, scenario?.adjustments);
+  const key = request ? JSON.stringify(request) : null;
   const isScenario = scenario !== undefined;
   const moveMonth = scenario?.moveMonth;
   const [state, setState] = useState<{
@@ -32,13 +33,13 @@ export function useAdjustedResult(input: SimulationInput, adjustments: Adjustmen
     if (key === null) return;
     const abort = new AbortController();
     const timer = setTimeout(() => {
-      const body = JSON.parse(key) as SimulateRequest & { adjustments: Adjustments };
+      const body = JSON.parse(key) as SimulateRequest;
       const request = isScenario
         ? simulateScenario(body, moveMonth, abort.signal)
         : api.simulate(body, { signal: abort.signal }).then(({ data }) => ({ result: data, move: null }));
       request.then(
         (calculation) => {
-          if (!abort.signal.aborted) setState({ key, scope, displayed: { calculation, adjustments: body.adjustments }, error: null });
+          if (!abort.signal.aborted) setState({ key, scope, displayed: { calculation, adjustments: body.adjustments ?? {} }, error: null });
         },
         (error: unknown) => {
           if (!abort.signal.aborted && !isAbortError(error)) {
