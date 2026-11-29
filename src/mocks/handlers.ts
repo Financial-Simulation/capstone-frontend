@@ -17,6 +17,7 @@ import type {
   CompareResult,
   Eligibility,
   ExamplesResult,
+  MarketRefreshResult,
   MetaResult,
   PlanRequest,
   PresetsResult,
@@ -299,6 +300,15 @@ export async function meta(): Promise<MockReturn<MetaResult>> {
   return {
     data: clone(metaData as MetaResult),
     match: { caseKey: null, exact: true, note: `params.json의 meta (모델 ${metaData.modelVersion}, 근거 ${metaData.parameters.length}개)` },
+  };
+}
+
+/** v1.8 목업에는 한국은행 연결이 없어 갱신하지 않는다 */
+export async function marketRefresh(): Promise<MockReturn<MarketRefreshResult>> {
+  await wait(LOOKUP_DELAY_MS);
+  return {
+    data: { enabled: false, refreshed: false, asOf: null, message: "목업이라 한국은행에서 받지 않아요. 실제 서버에서 눌러 보세요" },
+    match: { caseKey: null, exact: true, note: "목업: 갱신 없음" },
   };
 }
 

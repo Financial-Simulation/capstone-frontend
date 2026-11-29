@@ -5,7 +5,7 @@
  *
  * 배치 (조민석 배치안 11/18 · 멘토 피드백 11/10 · 11/16):
  *  결론(SimpleHero)
- *  [왼쪽: 그래프 + 미래 다시 보기(ChartPanel) · 조심할 점(CautionStrip), 화면에 고정 | 오른쪽(스크롤): 계획 바꿔 보기(PlanSection) · 상품별로 나눠 보기(원그래프 3개)]
+ *  [왼쪽: 그래프 + 미래 다시 보기(ChartPanel) · 조심할 점(CautionStrip) · 금리가 바뀌면?(RealitySection, v1.8), 화면에 고정 | 오른쪽(스크롤): 계획 바꿔 보기(PlanSection) · 상품별로 나눠 보기(원그래프 3개)]
  *  받을 수 있는 혜택(카드) · 혜택 질문(접힘) · 숫자 더 보기(접힘)
  * 막대를 움직이면 바꾼 계획으로 다시 계산해(use-adjusted.ts) 결론 · 그래프 · 조심할 점 · 혜택이 바로 바뀐다. 그래프에는 지금 계획을 회색 점선으로 남긴다.
  * 자세한 숫자(1·3·5·10년 표 · 위험 · 세금 카드 · 적금 깬 이유 · 바꿔 본 것 전체와 70% 역산 · 가능성 범위 · 입력값과 가정)는 '숫자 더 보기'와 리포트(/report)에.
@@ -40,6 +40,7 @@ import { Levers } from "./Levers";
 import { CauseBars, RiskGrid } from "./RiskSections";
 import { RobustSection } from "./RobustSection";
 import { CheckpointTable, YearlyTable } from "./SavingsSections";
+import { RealitySection } from "./RealitySection";
 import { CautionStrip, SimpleHero } from "./SimpleSections";
 import { riskCards } from "./result";
 import { DELAY_MS, useAdjustedResult } from "./use-adjusted";
@@ -123,6 +124,7 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
             scenarioApplied={action !== null}
           />
           <CautionStrip result={shown} />
+          <RealitySection result={shown} />
         </div>
         {/* 오른쪽은 왼쪽 높이에 맞추고 안에서 스크롤 */}
         <div className="relative min-h-[28rem] min-w-0">
@@ -215,6 +217,7 @@ function ExampleBody({ data, input, eligibility }: { data: ResultData; input: Si
       {data.sim.source === "mock" && <MockNote match={data.sim.mock} />}
       <ChartPanel result={result} base={null} input={input} adjustments={NO_ADJUSTMENTS} />
       <CautionStrip result={result} />
+      <RealitySection result={result} />
       {answered && <p className="text-sm text-ink-soft">이 예시는 혜택 질문 답(따로 삶 · 중소기업 · 보증금 · 교통비)도 넣어 두었어요.</p>}
       <BenefitsSection result={benefits.result?.data ?? null} loading={benefits.loading} error={benefits.error} answers={null} />
       <MoreNumbers data={data} input={input} example />

@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * '내 입력값과 적용 가정' (결과 맨 아래, 접어 둠). 내 입력을 한 줄씩 보여 주고,
- * 펼치면 GET /meta로 적용 가정과 근거 등급을 불러온다. 비운 칸은 서버 기본값으로 적는다
+ * '내 입력값과 계산에 쓴 값' (결과 맨 아래, 접어 둠). 내 입력을 한 줄씩 보여 주고,
+ * 펼치면 GET /meta로 계산에 쓴 값 · 출처 · 기준 시점 · 근거 등급을 불러온다 (v1.8: 출처·기준 칸). 비운 칸은 서버 기본값으로 적는다
  * (금리는 /meta의 defaultRates · useRateDefaults, 나머지는 config/policy.ts).
  */
 import { useState } from "react";
@@ -71,7 +71,7 @@ export function Assumptions({ result, input }: { result: SimulateResult; input: 
         );
       }}
     >
-      <summary className="cursor-pointer text-base font-bold">내 입력값과 적용 가정</summary>
+      <summary className="cursor-pointer text-base font-bold">내 입력값과 계산에 쓴 값</summary>
       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[8rem_minmax(0,1fr)]">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
@@ -85,15 +85,16 @@ export function Assumptions({ result, input }: { result: SimulateResult; input: 
           {result.modelVersion ? ` · 모델 ${result.modelVersion}` : typeof meta === "object" && meta ? ` · 모델 ${meta.modelVersion}` : ""}
         </dd>
       </dl>
-      {meta === "loading" && <p className="mt-3 text-sm text-muted">적용 가정을 불러오는 중…</p>}
-      {meta === "error" && <p className="mt-3 text-sm text-muted">적용 가정을 불러오지 못했어요.</p>}
+      {meta === "loading" && <p className="mt-3 text-sm text-muted">계산에 쓴 값을 불러오는 중…</p>}
+      {meta === "error" && <p className="mt-3 text-sm text-muted">계산에 쓴 값을 불러오지 못했어요.</p>}
       {typeof meta === "object" && meta && (
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[520px] text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead>
               <tr className="border-b border-line text-left text-xs text-muted">
-                <th className="py-2 pr-3 font-semibold">적용 가정</th>
+                <th className="py-2 pr-3 font-semibold">계산에 쓴 값</th>
                 <th className="py-2 pr-3 font-semibold">값</th>
+                <th className="py-2 pr-3 font-semibold">출처 · 기준</th>
                 <th className="py-2 font-semibold">근거 등급</th>
               </tr>
             </thead>
@@ -102,6 +103,10 @@ export function Assumptions({ result, input }: { result: SimulateResult; input: 
                 <tr key={p.key} className="border-b border-line last:border-0 align-top">
                   <td className="py-2 pr-3 font-medium">{p.label}</td>
                   <td className="py-2 pr-3">{p.value}</td>
+                  <td className="py-2 pr-3 text-xs text-ink-soft">
+                    {p.source}
+                    {p.asOf && <span className="block text-muted">{p.asOf}</span>}
+                  </td>
                   <td className="py-2">
                     <span className="font-semibold">{p.grade}</span>
                     {meta.gradeLegend?.[p.grade] && <span className="ml-1 text-muted">{meta.gradeLegend[p.grade]}</span>}

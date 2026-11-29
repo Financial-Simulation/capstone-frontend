@@ -12,21 +12,21 @@ describe("세금 블록 (/simulate의 tax, 숫자는 모두 서버 값)", () => 
     const t1 = view("T1");
     expect(t1.intro).toBe("연말정산으로 돌려받는 세금과 해지할 때 내는 세금이에요. 목표 시점(2031년 11월)까지, 미래 2,000개의 평균이에요.");
     expect(t1.cards.map((c) => [c.title, c.value])).toEqual([
-      ["매년 돌려받는 세금", "86만 4,066원"],
-      ["목표 시점까지 돌려받는 세금", "432만 332원"],
-      ["낸 이자소득세", "3만 6,573원"],
-      ["해지로 다시 낸 세금", "7,491원"],
-      ["세금으로 본 순이득", "427만 6,268원"],
+      ["매년 돌려받는 세금", "83만 7,142원"],
+      ["목표 시점까지 돌려받는 세금", "418만 5,708원"],
+      ["낸 이자소득세", "3만 6,907원"],
+      ["해지로 다시 낸 세금", "7,871원"],
+      ["세금으로 본 순이득", "414만 930원"],
     ]);
-    expect(t1.cards[3].detail).toBe("청약 추징 823원 · 연금 6,668원");
+    expect(t1.cards[3].detail).toBe("청약 추징 991원 · 연금 6,880원");
     expect(t1.cards[4].tone).toBe("good");
   });
 
   it("T1 안내: 연금저축 공제 한도 · 해지 확률 5% 이상 · 우대형 (월세를 넣었으니 월세 안내는 없음)", () => {
     const notes = view("T1").notes;
     expect(notes.map((n) => n.key)).toEqual(["pensionLimit", "pensionBreak", "housingBreak", "preferential"]);
-    expect(notes[1].text).toBe("목표 시점까지 연금저축을 중간에 꺼낼 확률이 16.5%예요. 꺼내면 공제받은 돈과 수익의 16.5%를 다시 내요.");
-    expect(notes[2].text).toContain("청약을 깰 확률이 48.6%예요. 가입 5년 안에 깨면");
+    expect(notes[1].text).toBe("목표 시점까지 연금저축을 중간에 꺼낼 확률이 16.8%예요. 꺼내면 공제받은 돈과 수익의 16.5%를 다시 내요.");
+    expect(notes[2].text).toContain("청약을 깰 확률이 49.0%예요. 가입 5년 안에 깨면");
     expect(notes[3].text).toContain("지금 계획 기준으로 약 51만 원을 더 받아요.");
     // 화면에서 계산하던 '내는 세금 연 약 n만 원'은 넣지 않는다
     expect(notes.some((n) => n.text.includes("내는 세금"))).toBe(false);
@@ -38,7 +38,7 @@ describe("세금 블록 (/simulate의 tax, 숫자는 모두 서버 값)", () => 
 
   it("S1: 상품 · 월세가 없으면 순이득은 음수(빨강)이고 월세 · 상품 안내", () => {
     const s1 = view("S1");
-    expect(s1.cards[4]).toMatchObject({ value: "−4만 6,625원", tone: "danger" });
+    expect(s1.cards[4]).toMatchObject({ value: "−4만 7,872원", tone: "danger" });
     expect(s1.notes.map((n) => n.key)).toEqual(["preferential", "rent", "noProducts"]);
     expect(s1.notes[1].link).toEqual({ href: "/input/basic#f-expenses-monthlyRent", label: "그중 월세 넣기" });
   });

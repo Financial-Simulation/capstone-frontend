@@ -11,6 +11,7 @@ import { useState } from "react";
 import { Choice } from "@/components/ui/Choice";
 import { Field, describedBy } from "@/components/ui/Field";
 import { MoneyInput } from "@/components/ui/MoneyInput";
+import { NumberInput } from "@/components/ui/NumberInput";
 import type { StepForm } from "@/features/input/step-form";
 import { patch } from "@/features/input/draft";
 import { RENT_TAX_CREDIT, YOUTH_FUTURE_SAVING } from "@/config/policy";
@@ -20,6 +21,18 @@ import { fieldId } from "@/lib/form";
 const GROSS = "income.annualGrossSalary";
 const HOMELESS = "person.homelessHouseholder";
 const RENT = "expenses.monthlyRent";
+const FIRM = "person.firmSize";
+const RENT_LEFT = "expenses.rentMonthsLeft";
+
+export const FIRM_HINT = "회사 규모에 따라 해마다 연봉이 오르는 정도가 달라요 (고용형태별근로실태조사). 모르면 평균으로 계산해요.";
+
+export const RENT_LEFT_HINT = "지금 계약이 끝나면 월세가 올라요. 계약을 한 번 갱신할 때는 최대 5%(주택임대차보호법), 그다음 새 계약은 시세만큼. 비우면 2년(24개월)으로 봐요.";
+
+const FIRM_OPTIONS = [
+  { value: "SME", label: "중소기업 (300명 미만)" },
+  { value: "LARGE", label: "대기업 (300명 이상)" },
+  { value: "UNKNOWN", label: "잘 모르겠어요" },
+] as const;
 
 export const GROSS_HINT =
   `세금을 떼기 전 1년 급여(총급여)예요. 비우면 월 실수령액 × 12 ÷ ${YOUTH_FUTURE_SAVING.netToGrossRatio}로 어림해요. ` +
@@ -42,7 +55,8 @@ export function MoreAccurateIncome({ form }: { form: StepForm }) {
   const grossId = fieldId(GROSS);
   const grossError = form.error(GROSS);
   const homelessId = fieldId(HOMELESS);
-  const filled = input.income?.annualGrossSalary != null || input.person?.homelessHouseholder != null;
+  const firmId = fieldId(FIRM);
+  const filled = input.income?.annualGrossSalary != null || input.person?.homelessHouseholder != null || input.person?.firmSize != null;
   // 값이 있으면 펼쳐 두고, 사용자가 한 번 열거나 닫으면 그대로 둔다.
   // 접어 둔 채 '다음'을 눌러 안의 칸에 오류가 나면 focusFirstField(step-form.tsx)가 펼친다
   const [open, setOpen] = useState<boolean | null>(null);
@@ -79,6 +93,17 @@ export function MoreAccurateIncome({ form }: { form: StepForm }) {
             onChange={(choice) => form.update((prev) => patch(prev, "person", { homelessHouseholder: choice === "YES" }))}
           />
         </Field>
+        <Field id={firmId} path={FIRM} label="회사 규모" group hint={FIRM_HINT}>
+          <Choice
+            id={firmId}
+            name="firmSize"
+            label="회사 규모"
+            describedBy={`${firmId}-hint`}
+            value={input.person?.firmSize ?? "UNKNOWN"}
+            options={FIRM_OPTIONS}
+            onChange={(choice) => form.update((prev) => patch(prev, "person", { firmSize: choice === "UNKNOWN" ? null : choice }))}
+          />
+        </Field>
       </div>
     </details>
   );
@@ -98,6 +123,31 @@ export function RentField({ form }: { form: StepForm }) {
           aria-describedby={describedBy(id, error, RENT_HINT)}
           onBlur={form.touch(RENT)}
           onChange={(monthlyRent) => form.update((prev) => patch(prev, "expenses", { monthlyRent }))}
+        />
+      </Field>
+      {(form.input.expenses?.monthlyRent ?? 0) > 0 && <RentLeftField form={form} />}
+    </div>
+  );
+}
+
+/** 월세가 있으면 '지금 계약 남은 기간' (v1.8) */
+function RentLeftField({ form }: { form: StepForm }) {
+  const id = fieldId(RENT_LEFT);
+  const error = form.error(RENT_LEFT);
+  return (
+    <div className="mt-4">
+      <Field id={id} path={RENT_LEFT} label="지금 계약이 끝나기까지" hint={RENT_LEFT_HINT} error={error}>
+        <NumberInput
+          id={id}
+          value={form.input.expenses?.rentMonthsLeft}
+          unit="개월"
+          width="sm"
+          maxIntegerDigits={2}
+          placeholder="24"
+          invalid={Boolean(error)}
+          aria-describedby={describedBy(id, error, RENT_LEFT_HINT)}
+          onBlur={form.touch(RENT_LEFT)}
+          onChange={(rentMonthsLeft) => form.update((prev) => patch(prev, "expenses", { rentMonthsLeft }))}
         />
       </Field>
     </div>

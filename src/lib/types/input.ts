@@ -50,7 +50,11 @@ export interface Person {
   employmentType?: EmploymentType;
   /** 무주택 세대주 (v1.7, 선택). 비우면 true. 청약 소득공제 · 월세 세액공제 · 주택드림 비과세 조건 */
   homelessHouseholder?: boolean | null;
+  /** 회사 규모 (v1.8, 선택). SME 300인 미만 · LARGE 300인 이상. 비우면 전체 평균 연봉 상승률 */
+  firmSize?: FirmSize | null;
 }
+
+export type FirmSize = "SME" | "LARGE";
 
 export interface Income {
   /** 1만~3,000만 원 */
@@ -83,6 +87,8 @@ export interface Expenses {
    * 고정지출보다 크면 expenses.rentWithinFixed
    */
   monthlyRent?: number | null;
+  /** 지금 월세 계약이 끝나기까지 남은 개월 (v1.8, 선택) 0~24, 비우면 24. 갱신 때 월세가 오른다 */
+  rentMonthsLeft?: number | null;
 }
 
 export interface Assets {

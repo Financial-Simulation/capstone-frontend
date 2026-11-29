@@ -12,6 +12,7 @@ import type {
   CompareRequest,
   CompareResult,
   ExamplesResult,
+  MarketRefreshResult,
   MetaResult,
   PresetsResult,
   PreviewRequest,
@@ -160,6 +161,11 @@ export const api = {
   /** 근거·파라미터 */
   meta(options?: RequestOptions) {
     return call<MetaResult>("meta", () => request("GET", "/meta", undefined, options), (m) => m.meta());
+  },
+
+  /** v1.8 '지금 갱신': 한국은행에서 금리를 바로 다시 받는다 (서버가 1분에 한 번만 받음). 받은 뒤 계산부터 새 금리 */
+  marketRefresh(options?: RequestOptions) {
+    return call<MarketRefreshResult>("market", () => request("POST", "/market/refresh", undefined, options), (m) => m.marketRefresh());
   },
 };
 

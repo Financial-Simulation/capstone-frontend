@@ -35,7 +35,7 @@ describe("1 · 3 · 5 · 10년 표", () => {
   it("S1: 5년 뒤가 목표 시점", () => {
     const rows = checkpointRows(golden("S1").simulate);
     expect(rows.map((r) => r.label)).toEqual(["1년 뒤", "3년 뒤", "5년 뒤", "10년 뒤"]);
-    expect(rows.find((r) => r.isGoal)).toMatchObject({ months: 60, date: "2031-11", p50: 33_101_927, p5: -15_684_865 });
+    expect(rows.find((r) => r.isGoal)).toMatchObject({ months: 60, date: "2031-11", p50: 31_066_708, p5: -15_992_689 });
   });
 
   it("E1: 목표(2년 뒤)가 눈금에 없으면 그 줄을 끼워 넣는다", () => {
@@ -54,7 +54,7 @@ describe("1 · 3 · 5 · 10년 표", () => {
 describe("위험 카드", () => {
   it("S1: 빚질 18.9% · 최악 −1,568만 원 · 중도해지 43.9% · 지원금 · 현금 부족 2028년 4월", () => {
     const cards = riskCards(golden("S1").simulate);
-    expect(cards.map((c) => c.value)).toEqual(["18.9%", "−1,568만 원", "43.9%", "57만 40원", "2028년 4월"]);
+    expect(cards.map((c) => c.value)).toEqual(["19.0%", "−1,599만 원", "46.1%", "54만 769원", "2028년 3월"]);
     expect(cards[1].tone).toBe("danger");
     expect(cards[4].tone).toBe("warn");
   });
@@ -84,7 +84,7 @@ describe("위험 카드", () => {
     const message = "총급여가 6,000만 원을 넘어 청년미래적금 정부 지원금은 없어요. 가입과 이자는 그대로예요.";
     const t2 = { ...golden("T2").simulate, warnings: [{ code: "INFO_POLICY_NO_MATCH", message }] };
     const cards = riskCards(t2);
-    expect(cards[2].value).toBe("1.3%");
+    expect(cards[2].value).toBe("1.4%");
     expect(cards[3]).toMatchObject({ value: "없음", detail: message, tone: "muted" });
   });
 });
@@ -92,23 +92,23 @@ describe("위험 카드", () => {
 describe("주요 원인 · 이렇게 바꿔 보세요", () => {
   it("S1: 적금을 처음 깬 이유 (합 100%)", () => {
     const { rows, total, empty } = causeRows(golden("S1").simulate.causes);
-    expect(rows.map((r) => `${r.label} ${r.share}`)).toEqual(["실직 직후 21.9", "실업 장기화 0", "급한 지출 75.9", "매달 부족 2.2"]);
-    expect(total).toBe(1123);
+    expect(rows.map((r) => `${r.label} ${r.share}`)).toEqual(["실직 직후 21.1", "실업 장기화 0", "급한 지출 76.9", "매달 부족 2"]);
+    expect(total).toBe(1169);
     expect(empty).toBe(false);
     expect(causeRows(golden("S3").simulate.causes).empty).toBe(true);
   });
 
-  it("S1 levers: 변동지출 10만 원 줄이기 → 70.5% (+12.5%p), 저축 줄이기는 거의 차이 없음", () => {
+  it("S1 levers: 변동지출 10만 원 줄이기 → 67.8% (+14.9%p), 저축 줄이기는 거의 차이 없음", () => {
     const rows = leverRows(golden("S1").reverse.levers);
-    expect(rows[0]).toMatchObject({ label: "변동지출을 월 10만 원 줄이기", probability: "70.5%", diff: "+12.5%p", flat: false });
+    expect(rows[0]).toMatchObject({ label: "변동지출을 월 10만 원 줄이기", probability: "67.8%", diff: "+14.9%p", flat: false });
     expect(rows.at(-1)).toMatchObject({ type: "REDUCE_SAVING", flat: true });
   });
 
   it("역산 요약 문장", () => {
     expect(reverseLines(golden("S1").reverse)).toEqual([
-      "변동지출을 월 10만 원 줄이면 70.5%가 돼요.",
-      "지금 계획 그대로라면 2032년 12월(6년 1개월 뒤)에 70%가 돼요.",
-      "월 저축액만 바꿔서는 70%에 닿지 않아요 (가장 높을 때 월 45만 원에서 57.6%).",
+      "변동지출을 월 15만 원 줄이면 73.0%가 돼요.",
+      "지금 계획 그대로라면 2033년 4월(6년 5개월 뒤)에 70%가 돼요.",
+      "월 저축액만 바꿔서는 70%에 닿지 않아요 (가장 높을 때 월 40만 원에서 52.5%).",
     ]);
     expect(reverseLines(golden("S3").reverse)[0]).toBe("지금 계획으로 이미 70% 이상이에요.");
     expect(reverseLines(golden("E5").reverse)).toContain("변동지출만 줄여서는 70%에 닿지 않아요.");
@@ -168,7 +168,7 @@ describe("비교 표의 '지금 계획과의 차이' (어디에 얼마나 · 계
   it("지금 계획 줄은 없음, 의미 있는 차이는 부호와 색, 아니면 '거의 차이 없음'", () => {
     const [base, first] = golden("S1").compare.plans;
     expect(compareDiff(base)).toBeNull();
-    expect(compareDiff(first)).toEqual({ text: "+12.5%p", tone: "up" });
+    expect(compareDiff(first)).toEqual({ text: "+14.9%p", tone: "up" });
     expect(compareDiff({ ...first, diffFromBase: -3.1 })).toEqual({ text: "−3.1%p", tone: "down" });
     expect(compareDiff({ ...first, meaningful: false })).toEqual({ text: "거의 차이 없음", tone: "flat" });
     expect(compareDiff({ ...first, meaningful: null })).toEqual({ text: "거의 차이 없음", tone: "flat" });

@@ -128,7 +128,7 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
   it("simulate: 백엔드 예시 S1 → 정답 S1", async () => {
     const { data, match } = await ok(mocks.simulate({ input: example("S1") }));
     expect(match).toMatchObject({ caseKey: "S1", exact: true });
-    expect(data.goal.probability).toBe(58);
+    expect(data.goal.probability).toBe(53);
     expect(data.warnings).toEqual([]);
   });
 
@@ -142,10 +142,10 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
   it("simulate v1.7: T1 → 세금 (돌려받는 세금 · 순이득 · 실제 배분)", async () => {
     const { data, match } = await ok(mocks.simulate({ input: input("T1") }));
     expect(match).toMatchObject({ caseKey: "T1", exact: true });
-    expect(data.goal.probability).toBe(66.1);
+    expect(data.goal.probability).toBe(64.8);
     expect(data.tax).toMatchObject({
-      refundTotal: 4_320_332,
-      netBenefit: 4_276_268,
+      refundTotal: 4_185_708,
+      netBenefit: 4_140_930,
       allocation: { policyMonthly: 300_000, housingMonthly: 100_000, pensionMonthly: 100_000, generalMonthly: 0 },
     });
   });
@@ -157,9 +157,9 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
     const { data, match } = await ok(mocks.simulate({ input: october }));
     expect(match).toMatchObject({ caseKey: "S1", exact: true });
     expect(match.note).toContain("날짜만 옮겼어요");
-    expect(data.goal.probability).toBe(58);
+    expect(data.goal.probability).toBe(53);
     expect(data.startMonth).toBe("2026-10");
-    expect(data.goal.reach70Date).toBe("2032-11");
+    expect(data.goal.reach70Date).toBe("2033-03");
 
     // 비교 계획의 '목표 1년 늦추기'도 옮긴 날짜로 맞춘다
     const compared = await ok(
@@ -194,7 +194,7 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
   it("preview: 정답 조정값이면 exact", async () => {
     const { data, match } = await ok(mocks.preview({ input: input("S1"), adjustments: { monthlyVariableExpense: 850_000 } }));
     expect(match.exact).toBe(true);
-    expect(data.adjusted.probability).toBe(70.5);
+    expect(data.adjusted.probability).toBe(67.8);
     expect(data).not.toHaveProperty("adjustments");
   });
 
@@ -257,8 +257,8 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
     expect(data.evaluated).toBe(39);
     expect(data.bestBenefit).toMatchObject({
       allocation: { policyMonthly: 100_000, housingMonthly: 100_000, pensionMonthly: 300_000, generalMonthly: 0 },
-      probability: 57.4,
-      totalBenefit: 1_951_933,
+      probability: 52.2,
+      totalBenefit: 1_926_951,
     });
 
     const changed = input("S2");
@@ -270,13 +270,13 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
     const plans = [{ name: "변동지출 85만 원", adjustments: { monthlyVariableExpense: 850_000 } }];
     const { data, match } = await ok(mocks.report({ input: input("S1"), plans, seed: null }));
     expect(match).toMatchObject({ caseKey: "S1", exact: true });
-    expect(data).toMatchObject({ seed: 20261007, modelVersion: "1.7", startMonth: "2026-11" });
+    expect(data).toMatchObject({ seed: 20261007, modelVersion: "1.8", startMonth: "2026-11" });
     expect(data.generatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/);
-    expect(data.headline).toContain("4,440만 원");
+    expect(data.headline).toContain("4,203만 원");
     expect(data.tax).toEqual(goldenCaseByKey("S1")!.simulate.tax);
     expect(data.levers.length).toBeLessThanOrEqual(3);
     expect(data.comparison.map((p) => p.name)).toEqual(["지금 계획", "변동지출 85만 원"]);
-    expect(data.parameters).toHaveLength(15);
+    expect(data.parameters).toHaveLength(19);
     expect(data.disclaimer).toContain("투자 권유가 아니에요");
 
     const noPlans = await ok(mocks.report({ input: input("S1") }));
@@ -294,7 +294,7 @@ describe("계산 목업: 입력이 같은 정답 케이스", () => {
 
     await vi.advanceTimersByTimeAsync(3_000);
     const done = await ok(mocks.robustJob(start.data.jobId));
-    expect(done.data).toMatchObject({ status: "DONE", progress: 100, probability: { median: 66.4, low: 51.4, high: 83.5 } });
+    expect(done.data).toMatchObject({ status: "DONE", progress: 100, probability: { median: 61.8, low: 46.2, high: 80 } });
 
     expect((await fail(mocks.robustJob("nope"))).code).toBe("JOB404");
   });
@@ -304,7 +304,7 @@ describe("혜택 목업 (/benefits): 백엔드 BenefitServiceTest 정답", () =>
   it("T1 · 질문 답 없음 → 중소기업 소득세 감면은 '확인해 보세요' + 물어볼 것", async () => {
     const { data, match } = await ok(mocks.benefits({ input: input("T1") }));
     expect(match).toMatchObject({ caseKey: "T1", exact: true });
-    expect(data.probability).toBe(66.1);
+    expect(data.probability).toBe(64.8);
     const sme = data.items.find((i) => i.key === "smeTaxRelief")!;
     expect(sme).toMatchObject({ status: "CHECK", ask: ["sme", "hireMonth"] });
     expect(data.items.find((i) => i.key === "youthRent")!.status).toBe("NO");
@@ -341,9 +341,9 @@ describe("고정값 목업", () => {
     expect((await ok(mocks.presets())).data.presets).toHaveLength(5);
     expect((await ok(mocks.examples())).data.examples.map((e) => e.key)).toEqual(["S1", "S2", "S3", "S4"]);
     const meta = (await ok(mocks.meta())).data;
-    expect(meta.modelVersion).toBe("1.7");
+    expect(meta.modelVersion).toBe("1.8");
     expect(meta.paths).toBe(2000);
-    expect(meta.parameters).toHaveLength(15);
+    expect(meta.parameters).toHaveLength(19);
   });
 
   it("대출 상환액은 목업이 없다", async () => {

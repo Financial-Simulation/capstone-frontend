@@ -34,8 +34,8 @@ describe("확률을 횟수 · 사람 수로", () => {
 describe("결론", () => {
   it("T1: 5년 뒤 3,000만 원, 10번 중 7번쯤", () => {
     const s = simpleSummary(golden("T1").simulate);
-    expect(s).toMatchObject({ level: "fair", goal: "5년 뒤 3,000만 원", chance: "10번 중 7번쯤은 모을 수 있어요", percent: "66%" });
-    expect(s.lines[1]).toBe("실직이나 급한 지출 없이 계획대로만 가면 4,909만 원까지 모여요.");
+    expect(s).toMatchObject({ level: "fair", goal: "5년 뒤 3,000만 원", chance: "10번 중 7번쯤은 모을 수 있어요", percent: "65%" });
+    expect(s.lines[1]).toBe("실직이나 급한 지출 없이 계획대로만 가면 4,766만 원까지 모여요.");
   });
 
   it("S3 96.6% · E4 1.3%는 횟수 대신 말로", () => {
@@ -58,22 +58,22 @@ describe("조심할 점", () => {
     expect(list.map((c) => c.key)).toEqual(["debt", "termination", "worst"]);
     expect(list[0].text).toMatch(/^10명 중 2명은 목표 시점 전에 돈이 바닥나서/);
     expect(list[1].text).toBe("10명 중 2명은 청년미래적금을 만기 전에 깨요. 주로 급한 지출 때문이에요.");
-    expect(list[2]).toEqual({ key: "worst", text: "하위 5%(20번 중 1번)는 목표 시점에 오히려 1,320만 원 빚이 남을 수 있어요.", tone: "danger" });
+    expect(list[2]).toEqual({ key: "worst", text: "하위 5%(20번 중 1번)는 목표 시점에 오히려 1,489만 원 빚이 남을 수 있어요.", tone: "danger" });
   });
 
   it("S3: 위험이 작고 청년미래 대상이 아니면 '많이 안 풀려도' 한 줄만", () => {
     const list = cautions(golden("S3").simulate);
-    expect(list).toEqual([{ key: "worst", text: "많이 안 풀려도(20번 중 1번) 목표 시점에 5,763만 원은 모여요.", tone: "info" }]);
+    expect(list).toEqual([{ key: "worst", text: "많이 안 풀려도(20번 중 1번) 목표 시점에 5,752만 원은 모여요.", tone: "info" }]);
   });
 });
 
 describe("이렇게 하면 좋아져요", () => {
   it("T1: 의미 있게 오르는 것 3개, 많이 오르는 순서", () => {
-    const actions = simpleActions(golden("T1").reverse.levers, 66.1);
+    const actions = simpleActions(golden("T1").reverse.levers, 64.8);
     expect(actions.map((a) => [a.chance, a.change])).toEqual([
-      ["10번 중 8번쯤 모아요", "66% → 75%"],
-      ["10번 중 8번쯤 모아요", "66% → 75%"],
-      ["10번 중 7번쯤 모아요", "66% → 71%"],
+      ["10번 중 7번쯤 모아요", "65% → 74%"],
+      ["10번 중 7번쯤 모아요", "65% → 74%"],
+      ["10번 중 7번쯤 모아요", "65% → 70%"],
     ]);
   });
 
