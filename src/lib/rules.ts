@@ -46,6 +46,7 @@ export const MESSAGES = {
   annualRate: "0~20% 사이로 입력해 주세요",
   remainingRequired: "남은 기간을 입력해 주세요",
   remainingRange: "1~480개월 사이로 입력해 주세요",
+  rentMonthsLeftRange: "0~24개월 사이로 입력해 주세요",
   goalAmount: "1만 원 ~ 10억 원 사이로 입력해 주세요",
   presetKey: "프리셋을 골라 주세요",
   occurDateRequired: "발생 시점을 입력해 주세요",
@@ -65,6 +66,8 @@ export const LIMITS = {
   annualGrossSalary: { min: 0, max: 1_000_000_000 },
   expenseTotal: { min: 0, max: 30_000_000 },
   monthlyRent: { min: 0 },
+  /** 지금 월세 계약이 끝나기까지 (v1.8, 백엔드 SimulationInput @Min 0 @Max 24) */
+  rentMonthsLeft: { min: 0, max: 24 },
   cashAndDeposits: { min: 0, max: 1_000_000_000 },
   investments: { min: 0, max: 1_000_000_000 },
   monthlySaving: { min: 0, max: 30_000_000 },
@@ -151,6 +154,7 @@ export function checkFields(input: SimulationInputDraft): FieldErrorMap {
   const fixedTotal = resolvedExpenseTotal(input.expenses?.fixed);
   if (outside(rent, LIMITS.monthlyRent)) add("expenses.monthlyRent", MESSAGES.nonNegative);
   if (rent != null && fixedTotal != null && rent > fixedTotal) add("expenses.rentWithinFixed", MESSAGES.rentWithinFixed);
+  if (outside(input.expenses?.rentMonthsLeft, LIMITS.rentMonthsLeft)) add("expenses.rentMonthsLeft", MESSAGES.rentMonthsLeftRange);
 
   const assets = input.assets;
   if (assets) {
