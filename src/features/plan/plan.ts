@@ -13,6 +13,7 @@ import type {
   EmergencyFirstAmount,
   PlanRequest,
   RobustJobResult,
+  SimulateRequest,
   SimulationInput,
   YearMonth,
 } from "@/lib/types";
@@ -131,6 +132,24 @@ function labelOf(name: string, index: number, labels?: readonly PlanLabel[]): st
 export function sameAdjustments(a: Adjustments, b: Adjustments): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...keys].every((key) => (a as Record<string, unknown>)[key] === (b as Record<string, unknown>)[key]);
+}
+
+/**
+ * 막대 · 배분을 바꿨을 때 다시 계산할 /simulate 요청 (다시 계산할 게 없으면 null).
+ *  - 시나리오가 없으면 바꾼 값이 있을 때만
+ *  - 시나리오를 넣었으면(scenarioAdjustments: 그때 막대 값) 그때와 다를 때만. 같으면 시나리오 결과를 그대로 쓴다
+ * 서버는 빈 adjustments({})를 받지 않는다 (PlanAdjuster '바꿀 값을 하나 이상 보내 주세요').
+ * 막대를 넣은 채 시나리오를 넣고 지금 계획으로 되돌리면 바꾼 값이 비므로, 그때는 adjustments를 빼고 시나리오만 보낸다.
+ */
+export function adjustedRequest(
+  input: SimulationInput,
+  adjustments: Adjustments,
+  seed: number,
+  scenarioAdjustments?: Adjustments,
+): SimulateRequest | null {
+  const changed = scenarioAdjustments ? !sameAdjustments(adjustments, scenarioAdjustments) : hasChanges(adjustments);
+  if (!changed) return null;
+  return { input, seed, ...(hasChanges(adjustments) ? { adjustments } : {}) };
 }
 
 /** 비상금 먼저 모으기 선택지 */

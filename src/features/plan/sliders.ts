@@ -23,17 +23,22 @@ const clampRange = (min: number, max: number, limit: { min: number; max: number 
   max: Math.min(limit.max, max),
 });
 
-/** 금액은 지금 값의 0~2배(최소 +50만 원) 안에서 1만 원 간격, 버틸 금액은 10만 원, 목표 금액은 100만 원 간격. 목표 시점은 개월 수 */
-export function sliderSpecs(base: PlanValues, startMonth: YearMonth): SliderSpec[] {
+/**
+ * 금액은 지금 값의 0~2배(최소 +50만 원) 안에서 1만 원 간격, 버틸 금액은 10만 원, 목표 금액은 100만 원 간격. 목표 시점은 개월 수.
+ * 고정지출은 그중 월세(monthlyRent) 아래로 내리지 못한다: 서버가 바꾼 계획도 '월세 ≤ 고정지출'로 검사해서 (rentWithinFixed) 계산하지 못한다.
+ */
+export function sliderSpecs(base: PlanValues, startMonth: YearMonth, monthlyRent: number | null = null): SliderSpec[] {
   const around = (value: number, extra: number) => Math.max(value * 2, value + extra);
   const money = (key: MoneyPlanKey, label: string, step: number, limit: { min: number; max: number }, extra = 50 * MAN, low = 0) => {
     const { min, max } = clampRange(low, around(base[key], extra), limit);
     return { key, label, min, max: Math.max(max, base[key]), step };
   };
   const goalMonths = monthsBetween(startMonth, base.goalTargetDate);
+  // 1만 원 칸에 맞춰 월세 이상으로 올리되, 지금 고정지출보다 높게 잡지는 않는다
+  const rentFloor = Math.min(base.monthlyFixedExpense, Math.ceil(Math.max(monthlyRent ?? 0, 0) / MAN) * MAN);
   return [
     money("monthlyVariableExpense", "월 변동지출", MAN, { min: 0, max: LIMITS.expenseTotal.max }),
-    money("monthlyFixedExpense", "월 고정지출", MAN, { min: 0, max: LIMITS.expenseTotal.max }),
+    money("monthlyFixedExpense", "월 고정지출", MAN, { min: 0, max: LIMITS.expenseTotal.max }, 50 * MAN, rentFloor),
     money("monthlySaving", "월 저축액", MAN, LIMITS.monthlySaving),
     money("breakThreshold", "버틸 금액", 10 * MAN, LIMITS.breakThreshold, 300 * MAN),
     money("goalTargetAmount", "목표 금액", 100 * MAN, LIMITS.goalTargetAmount, 1000 * MAN, Math.max(100 * MAN, Math.round(base.goalTargetAmount * 0.3 / (100 * MAN)) * 100 * MAN)),
