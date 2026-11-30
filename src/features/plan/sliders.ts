@@ -4,7 +4,7 @@
  * 막대 범위는 입력 칸 규칙(LIMITS) 안에서 지금 값 둘레로 잡는다. 계산은 서버가 한다 (POST /simulate + adjustments).
  */
 import { LIMITS } from "@/lib/rules";
-import type { LeverType, YearMonth } from "@/lib/types";
+import type { Lever, YearMonth } from "@/lib/types";
 import { addMonths, monthsBetween } from "@/lib/year-month";
 import type { MoneyPlanKey, PlanValues } from "./plan";
 
@@ -58,12 +58,13 @@ export function withSlider(values: PlanValues, key: SliderSpec["key"], value: nu
 
 /**
  * '이렇게 하면 좋아져요' 한 줄 → 지금 계획에서 그것만 바꾼 값 (서버 Analyzer.levers의 후보와 같은 규칙).
- * 변동지출 · 월 저축액 10만 원 줄이기, 목표 1년 늦추기, 목표 금액 10% 낮추기(만 원 단위 반올림), 비상금 200만 원 먼저.
+ * 변동지출은 서버가 찾은 금액(amount, 효율 좋은 지점)만큼 줄이고, 금액이 없으면(예전 서버) 10만 원.
+ * 월 저축액 10만 원 줄이기, 목표 1년 늦추기, 목표 금액 10% 낮추기(만 원 단위 반올림), 비상금 200만 원 먼저.
  */
-export function applyLever(base: PlanValues, type: LeverType): PlanValues {
-  switch (type) {
+export function applyLever(base: PlanValues, lever: Pick<Lever, "type" | "amount">): PlanValues {
+  switch (lever.type) {
     case "REDUCE_VARIABLE_EXPENSE":
-      return { ...base, monthlyVariableExpense: Math.max(0, base.monthlyVariableExpense - 10 * MAN) };
+      return { ...base, monthlyVariableExpense: Math.max(0, base.monthlyVariableExpense - (lever.amount ?? 10 * MAN)) };
     case "REDUCE_SAVING":
       return { ...base, monthlySaving: Math.max(0, base.monthlySaving - 10 * MAN) };
     case "DELAY_GOAL":

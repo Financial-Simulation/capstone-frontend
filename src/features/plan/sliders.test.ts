@@ -38,13 +38,14 @@ describe("계획 바꿔 보기 막대", () => {
   });
 
   it("'이렇게 하면 좋아져요'를 누르면 그것만 바뀐다 (서버 Analyzer.levers와 같은 규칙)", () => {
-    const change = (type: Parameters<typeof applyLever>[1]) => planChanges(applyLever(base, type), base);
+    const change = (type: Parameters<typeof applyLever>[1]["type"], amount?: number) => planChanges(applyLever(base, { type, amount }), base);
     expect(change("REDUCE_VARIABLE_EXPENSE")).toEqual({ monthlyVariableExpense: 850_000 });
+    expect(change("REDUCE_VARIABLE_EXPENSE", 160_000)).toEqual({ monthlyVariableExpense: 790_000 });
     expect(change("REDUCE_SAVING")).toEqual({ monthlySaving: 400_000 });
     expect(change("DELAY_GOAL")).toEqual({ goalTargetDate: "2032-11" });
     expect(change("LOWER_GOAL")).toEqual({ goalTargetAmount: 27_000_000 });
     expect(change("EMERGENCY_FIRST")).toEqual({ emergencyFirstAmount: 2_000_000 });
-    // 정답 파일 S1의 미리보기(변동지출 10만 원 줄이기)와 같은 조정값
+    // 정답 파일 S1의 미리보기(변동지출 10만 원 줄이기)와 같은 조정값 (금액이 없으면 10만 원)
     expect(change("REDUCE_VARIABLE_EXPENSE")).toEqual(golden("S1").preview.adjustments);
   });
 });
