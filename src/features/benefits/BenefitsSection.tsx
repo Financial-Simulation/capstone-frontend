@@ -7,7 +7,7 @@
  * 못 받는 혜택도 같은 그리드에 카드로 표시하고, 이유는 카드 안에 항상 보인다.
  * 판정 · 문장 · 출처는 서버(/benefits, benefits.json) 것 그대로. 여기서는 배치만 한다.
  */
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { YOUTH_FUTURE_SAVING } from "@/config/policy";
 import { formatManwon } from "@/lib/format";
@@ -51,6 +51,12 @@ export function BenefitsSection({
   const yesItems = shown.filter((item) => item.status === "YES");
   const restItems = [...shown.filter((item) => item.status !== "YES"), ...missed];
   const yes = yesItems.length;
+  // 나머지를 펼쳤는지 (처음: 받을 수 있는 혜택이 없으면 펼침). 한 목록(<ul>)에 이어 그려서, 카드 안에서 답해 '받을 수 있어요'로 바뀌어도
+  // 카드가 다른 목록으로 옮겨 가며 새로 그려지지(닫히지) 않는다 (리뷰 #11)
+  // 처음 결과가 온 때 한 번만 정한다 (답해서 받을 수 있는 혜택이 생겨도 펼친 목록이 갑자기 접히지 않게)
+  const [restOpen, setRestOpen] = useState<boolean | null>(null);
+  if (restOpen === null && result) setRestOpen(yes === 0);
+  const showRest = restOpen ?? yes === 0;
   return (
     <section aria-labelledby="benefits-title" className="rounded-xl border border-line bg-surface p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -79,25 +85,23 @@ export function BenefitsSection({
 
       {result && (
         <>
-          {/* 받을 수 있는 것만 먼저, 나머지(확인해 보세요 · 못 받아요)는 접어 둔다 (11/29 결과 화면 줄이기) */}
-          {yesItems.length > 0 && (
+          {/* 받을 수 있는 것만 먼저, 나머지(확인해 보세요 · 상황에 따라 · 못 받아요)는 접어 둔다 (11/29 결과 화면 줄이기) */}
+          {(yes > 0 || showRest) && (
             <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {yesItems.map((item) => (
+              {(showRest ? [...yesItems, ...restItems] : yesItems).map((item) => (
                 <BenefitCard key={item.key} item={item} base={result.probability} answers={answers} />
               ))}
             </ul>
           )}
           {restItems.length > 0 && (
-            <details className="mt-4" open={yesItems.length === 0}>
-              <summary className="cursor-pointer text-sm font-semibold text-ink-soft">
-                나머지 혜택 {restItems.length}개 더 보기 <span className="font-normal">(확인해 보세요 · 상황에 따라 · 못 받아요)</span>
-              </summary>
-              <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {restItems.map((item) => (
-                  <BenefitCard key={item.key} item={item} base={result.probability} answers={answers} />
-                ))}
-              </ul>
-            </details>
+            <button
+              type="button"
+              aria-expanded={showRest}
+              onClick={() => setRestOpen(!showRest)}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-ink-soft hover:text-ink"
+            >
+              {showRest ? "받을 수 있는 혜택만 보기" : <>나머지 혜택 {restItems.length}개 더 보기 <span className="font-normal">(확인해 보세요 · 상황에 따라 · 못 받아요)</span></>}
+            </button>
           )}
           <p className="mt-3 text-xs text-muted">{result.asOf} 기준 · 실제 대상 여부는 신청하는 곳에서 확정돼요</p>
         </>

@@ -55,6 +55,8 @@ export function ExampleScreen() {
   const [selected, setSelected] = useState("S1");
   const example = list?.examples.find((e) => e.key === selected) ?? list?.examples[0] ?? null;
   const result = useResult(example?.input ?? null);
+  // 지금 보는 결과 쪽 (다시 계산해도 같은 쪽에 남게)
+  const [page, setPage] = useState<string | undefined>(undefined);
   const { start, dialogs } = useStartFlow();
 
   return (
@@ -105,7 +107,7 @@ export function ExampleScreen() {
         <Failed error={result.error} onRetry={result.retry} canFixInput={false} />
       ) : (
         <>
-          <ResultView data={result.data} input={example?.input ?? {}} example exampleEligibility={example?.eligibility} />
+          <ResultView data={result.data} input={example?.input ?? {}} example exampleEligibility={example?.eligibility} page={page} onPage={setPage} onRecompute={result.retry} />
           <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
             <Button variant="secondary" onClick={start}>
               내 정보로 시작하기

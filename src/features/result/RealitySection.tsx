@@ -7,7 +7,7 @@
  * '지금 갱신'(데모): 서버가 한국은행에서 바로 다시 받는다 (1분에 한 번). 새 금리는 다시 계산해야 결과에 들어간다.
  */
 import { useState } from "react";
-import { api } from "@/lib/api";
+import { api, errorMessage } from "@/lib/api";
 import { More } from "./ResultPager";
 import type { MarketRefreshResult, RateBasis, RateScenarios, SimulateResult } from "@/lib/types";
 
@@ -42,7 +42,7 @@ export function scenarioText(s: RateScenarios): string {
     : `금리가 오른 미래에서 목표 달성 가능성이 ${Math.abs(d).toFixed(1)}%p 더 낮아요.`;
 }
 
-export function RealitySection({ result }: { result: SimulateResult }) {
+export function RealitySection({ result, onRecompute }: { result: SimulateResult; onRecompute?: () => void }) {
   const line = basisLine(result.basis);
   const s = result.rateScenarios;
   if (!line && !s) return null;
@@ -50,7 +50,7 @@ export function RealitySection({ result }: { result: SimulateResult }) {
     <section aria-labelledby="reality-title" className="rounded-xl border border-line bg-surface px-5 py-4">
       <h2 id="reality-title" className="text-base font-bold">금리가 바뀌면?</h2>
       {result.basis && <p className="mt-1 text-sm text-ink-soft">{basisShort(result.basis)}</p>}
-      <RefreshRow />
+      <RefreshRow onRecompute={onRecompute} />
       {s && (
         <>
           <div className="mt-3 grid grid-cols-2 gap-3">
@@ -84,14 +84,14 @@ function ScenarioTile({ label, scenario }: { label: string; scenario: RateScenar
   );
 }
 
-/** '지금 갱신' → 서버 응답 한 줄 → 새로 받았으면 '새 금리로 다시 계산' (페이지를 다시 불러 같은 입력으로 계산) */
-function RefreshRow() {
-  const [state, setState] = useState<{ busy: boolean; result: MarketRefreshResult | null; error: boolean }>({ busy: false, result: null, error: false });
+/** '지금 갱신' → 서버 응답 한 줄 → 새로 받았으면 '새 금리로 다시 계산' (같은 입력으로 결과만 다시 받아 지금 쪽에 남음. onRecompute가 없으면 페이지를 다시 불러옴) */
+function RefreshRow({ onRecompute }: { onRecompute?: () => void }) {
+  const [state, setState] = useState<{ busy: boolean; result: MarketRefreshResult | null; error: string | null }>({ busy: false, result: null, error: null });
   const refresh = () => {
-    setState({ busy: true, result: null, error: false });
+    setState({ busy: true, result: null, error: null });
     api.marketRefresh().then(
-      ({ data }) => setState({ busy: false, result: data, error: false }),
-      () => setState({ busy: false, result: null, error: true }),
+      ({ data }) => setState({ busy: false, result: data, error: null }),
+      (error: unknown) => setState({ busy: false, result: null, error: errorMessage(error) }),
     );
   };
   return (
@@ -107,7 +107,7 @@ function RefreshRow() {
       {state.result?.refreshed && (
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => (onRecompute ? onRecompute() : window.location.reload())}
           className="rounded-md border border-line-strong px-3 py-1.5 font-semibold hover:bg-canvas"
         >
           새 금리로 다시 계산
@@ -120,7 +120,7 @@ function RefreshRow() {
       )}
       {state.error && (
         <span role="status" className="text-danger">
-          갱신 요청을 보내지 못했어요
+          {state.error}
         </span>
       )}
     </div>

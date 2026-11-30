@@ -15,7 +15,8 @@ import { NumberInput } from "@/components/ui/NumberInput";
 import type { StepForm } from "@/features/input/step-form";
 import { patch } from "@/features/input/draft";
 import { RENT_TAX_CREDIT, YOUTH_FUTURE_SAVING } from "@/config/policy";
-import { formatManwon } from "@/lib/format";
+import { formatManwon, formatRange } from "@/lib/format";
+import { LIMITS } from "@/lib/rules";
 import { fieldId } from "@/lib/form";
 
 const GROSS = "income.annualGrossSalary";
@@ -26,7 +27,7 @@ const RENT_LEFT = "expenses.rentMonthsLeft";
 
 export const FIRM_HINT = "회사 규모에 따라 해마다 연봉이 오르는 정도가 달라요 (고용형태별근로실태조사). 모르면 평균으로 계산해요.";
 
-export const RENT_LEFT_HINT = "지금 계약이 끝나면 월세가 올라요. 계약을 한 번 갱신할 때는 최대 5%(주택임대차보호법), 그다음 새 계약은 시세만큼. 비우면 2년(24개월)으로 봐요.";
+export const RENT_LEFT_HINT = `${formatRange(LIMITS.rentMonthsLeft, "개월")}. 지금 계약이 끝나면 월세가 올라요. 계약을 한 번 갱신할 때는 최대 5%(주택임대차보호법), 그다음 새 계약은 시세만큼. 비우면 2년(24개월)으로 봐요.`;
 
 const FIRM_OPTIONS = [
   { value: "SME", label: "중소기업 (300명 미만)" },

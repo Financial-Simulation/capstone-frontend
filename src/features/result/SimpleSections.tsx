@@ -12,8 +12,8 @@ const LEVEL_STYLES = {
   low: { box: "border-danger-line bg-danger-soft/50", badge: "bg-danger-soft text-danger", bar: "bg-danger" },
 } as const;
 
-/** 결론: "5년 뒤 3,000만 원, 10번 중 7번쯤은 모을 수 있어요" + 10칸 막대 (지금 계획. 바꾼 계획은 '바꿔 보기' 쪽에서) */
-export function SimpleHero({ result }: { result: SimulateResult }) {
+/** 결론: "5년 뒤 3,000만 원, 10번 중 7번쯤은 모을 수 있어요" + 10칸 막대. base가 있으면 '바꾼 계획' 표시 */
+export function SimpleHero({ result, base }: { result: SimulateResult; base?: SimulateResult | null }) {
   const s = simpleSummary(result);
   const style = LEVEL_STYLES[s.level];
   const filled = outOfTen(result.goal.probability);
@@ -22,6 +22,11 @@ export function SimpleHero({ result }: { result: SimulateResult }) {
       <div className="flex flex-wrap items-center gap-2">
         <p className="text-sm font-semibold text-ink-soft">{s.goal}</p>
         <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${style.badge}`}>{LEVEL_LABELS[s.level]}</span>
+        {base && (
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+            바꾼 계획 · 지금 계획은 {Math.round(base.goal.probability)}%
+          </span>
+        )}
       </div>
       <h1 className="mt-2 text-2xl font-bold leading-snug tracking-tight text-ink sm:text-3xl">
         {s.chance} <span className="align-middle text-base font-semibold text-ink-soft">({s.percent})</span>

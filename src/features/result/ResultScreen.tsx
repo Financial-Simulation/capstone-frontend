@@ -24,6 +24,8 @@ export function ResultScreen() {
   const hydrated = useHydrated();
   const { input, clear } = useSimInput();
   const [confirmReset, setConfirmReset] = useState(false);
+  // 지금 보는 결과 쪽: 다시 계산해서(새 금리로 다시 계산) 결과가 새로 그려져도 같은 쪽에 남게 여기서 들고 있다
+  const [page, setPage] = useState<string | undefined>(undefined);
   const ready = hydrated ? readiness(input) : null;
   const result = useResult(ready?.ok && input ? (input as SimulationInput) : null);
 
@@ -61,7 +63,7 @@ export function ResultScreen() {
         </div>
       </div>
 
-      <ResultView data={result.data} input={input ?? {}} />
+      <ResultView data={result.data} input={input ?? {}} page={page} onPage={setPage} onRecompute={result.retry} />
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
         <LinkButton href={ROUTES.report}>자세한 결과 보기 (PDF)</LinkButton>

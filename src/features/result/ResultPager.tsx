@@ -2,11 +2,11 @@
 
 /**
  * 결과 화면을 쪽으로 나눠 한 쪽씩 보여 준다 (11/29 조민석).
- * 위: 쪽 이름 (눌러서 바로 가기) · 가운데: 지금 쪽 하나만 그린다 · 아래: 이전 / 점 / 다음.
- * 키보드 ← →, 휴대폰은 가로로 밀어서 넘긴다 (입력 칸 · 막대 · 그래프 위에서는 넘기지 않음).
- * 쪽을 떠나면 그 쪽 안의 작은 상태(펼친 칸 · 재생)는 처음으로 돌아간다. 계획 막대 값처럼 남아야 하는 값은 ResultView가 들고 있다.
+ * 위: 쪽 이름 (눌러서 바로 가기) · 가운데: 지금 쪽만 보인다 · 아래: 이전 / 점 / 다음.
+ * 키보드 ← →, 휴대폰은 가로로 밀어서 넘긴다 (입력 칸 · 막대 · 그래프 위에서는 넘기지 않음. 그래프가 먼저 쓴 ← →도 넘기지 않음).
+ * 다른 쪽은 <Activity hidden>으로 숨기기만 해서, 갔다 와도 펼친 칸 · 비교 표 · 시나리오 체크가 그대로 남는다 (리뷰 #11).
  */
-import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { Activity, useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { clampPage, swipeStep } from "./pager";
 
@@ -16,13 +16,25 @@ export type ResultPage = { key: string; title: string; content: ReactNode };
 const NO_SWIPE = "input, textarea, select, button, svg, canvas, [data-no-swipe]";
 
 /**
- * page · onPage를 주면 쪽 번호를 바깥(ResultView)이 들고 있다 (쪽 밖에서 다른 쪽으로 보낼 때, 예: '이 배분으로 보기' → 바꿔 보기).
- * 안 주면 안에서 들고 있다.
+ * page · onPage를 주면 지금 쪽(key)을 바깥이 들고 있다: 쪽 밖에서 다른 쪽으로 보낼 때('이 배분으로 보기' → 바꿔 보기),
+ * 결과를 다시 계산해도 같은 쪽에 남을 때('새 금리로 다시 계산'). 안 주면 안에서 들고 있다. 없는 key면 첫 쪽.
  */
-export function ResultPager({ pages, page: outer, onPage }: { pages: ResultPage[]; page?: number; onPage?: (page: number) => void }) {
-  const [inner, setInner] = useState(0);
-  const current = clampPage(outer ?? inner, pages.length);
-  const setIndex = onPage ?? setInner;
+export function ResultPager({ pages, page: outer, onPage }: { pages: ResultPage[]; page?: string; onPage?: (key: string) => void }) {
+  const [inner, setInner] = useState<string | undefined>(undefined);
+  const key = outer ?? inner;
+  const current = clampPage(Math.max(0, pages.findIndex((p) => p.key === key)), pages.length);
+  const pagesRef = useRef(pages);
+  useEffect(() => {
+    pagesRef.current = pages;
+  }, [pages]);
+  const setIndex = (i: number) => {
+    const next = pagesRef.current[clampPage(i, pagesRef.current.length)]?.key;
+    if (next !== undefined) (onPage ?? setInner)(next);
+  };
+  const setIndexRef = useRef(setIndex);
+  useEffect(() => {
+    setIndexRef.current = setIndex;
+  });
   const currentRef = useRef(current);
   useEffect(() => {
     currentRef.current = current;
@@ -50,16 +62,17 @@ export function ResultPager({ pages, page: outer, onPage }: { pages: ResultPage[
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      // 그래프(BandChart)가 ← →로 달을 옮기면 preventDefault 한다 → 그 키로는 쪽을 넘기지 않는다
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       const target = e.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (step === 0) return;
-      setIndex(clampPage(currentRef.current + step, pages.length));
+      setIndexRef.current(currentRef.current + step);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [pages.length, setIndex]);
+  }, []);
 
   const onTouchStart = (e: TouchEvent) => {
     const t = e.touches[0];
@@ -99,13 +112,15 @@ export function ResultPager({ pages, page: outer, onPage }: { pages: ResultPage[
         </ol>
       </nav>
 
-      <div className="mt-4 space-y-5" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-live="polite">
+      <div className="mt-4" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} aria-live="polite">
         <h2 className="sr-only">
           {current + 1}/{pages.length} {shown.title}
         </h2>
-        <div key={shown.key} className="space-y-5">
-          {shown.content}
-        </div>
+        {pages.map((p, i) => (
+          <Activity key={p.key} mode={i === current ? "visible" : "hidden"}>
+            <div className="space-y-5">{p.content}</div>
+          </Activity>
+        ))}
       </div>
 
       <div className="mt-5 flex items-center justify-between gap-3">

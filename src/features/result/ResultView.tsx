@@ -7,8 +7,9 @@
  *  1 결론(SimpleHero) · 2 모일 돈(ChartPanel) · 3 조심할 점(CautionStrip) · 4 금리(RealitySection, v1.8)
  *  · 5 바꿔 보기(PlanSection) · 6 상품 나누기(AllocationSection) · 7 혜택(BenefitsSection + 숫자 더 보기)
  *  예시(04-E)는 5·6 없이 5쪽.
- * 1~4쪽과 혜택은 지금 계획 그대로다. 막대 · 시나리오를 바꾸면 바꾼 계획으로 다시 계산해(use-adjusted.ts) 5쪽에서 '지금 → 바꾼 계획' 가능성과
- * 바꾼 계획의 그래프(지금 계획은 회색 점선)를 보여 준다.
+ * 막대 · 시나리오 · 배분을 바꾸면 바꾼 계획으로 다시 계산해(use-adjusted.ts) 모든 쪽(결론 · 그래프 · 조심할 점 · 금리 · 혜택)이 바뀐다.
+ * 결론에 '바꾼 계획 · 지금 계획은 X%', 그래프에 지금 계획 회색 점선. 5쪽에는 '조심할 점'도 같이 둬서 쪽을 넘기지 않고 바뀌는 걸 본다 (리뷰 #11).
+ * 금리 쪽은 서버가 basis · rateScenarios를 줄 때만 (v1.7 서버면 빈 쪽이 되지 않게).
  * 자세한 숫자(1·3·5·10년 표 · 위험 · 세금 카드 · 적금 깬 이유 · 바꿔 본 것 전체와 70% 역산 · 가능성 범위 · 입력값과 가정)는 '숫자 더 보기'와 리포트(/report)에.
  * v1.7 블록(가능성 범위 · 세금 · 상품별로 나눠 보기 · 계획 바꿔 보기)은 내 계획에만 붙인다 (04-E 예시는 example, 명세서 v1.7 9.1).
  * 받을 수 있는 혜택은 예시에도 보여 준다 (질문 칸 없이, 예시에 들어 있는 답으로. 11/18 S4 '혼자 월세' 예시로 청년월세 지원을 보여 주려고).
@@ -32,7 +33,7 @@ import { taxView } from "@/features/tax/tax";
 import { api, errorMessage, isAbortError } from "@/lib/api";
 import { formatWon } from "@/lib/format";
 import { useEligibility } from "@/lib/hooks";
-import type { Adjustments, Eligibility, RecommendResult, SimulationInput, SimulationInputDraft } from "@/lib/types";
+import type { Adjustments, Eligibility, RecommendResult, SimulateResult, SimulationInput, SimulationInputDraft } from "@/lib/types";
 import { formatYearMonth } from "@/lib/year-month";
 import { Assumptions } from "./Assumptions";
 import { ChartPanel } from "./ChartPanel";
@@ -53,6 +54,9 @@ export function ResultView({
   input,
   example = false,
   exampleEligibility,
+  page,
+  onPage,
+  onRecompute,
 }: {
   data: ResultData;
   input: SimulationInputDraft;
@@ -60,12 +64,20 @@ export function ResultView({
   example?: boolean;
   /** 04-E 예시의 혜택 질문 답 (S4만) */
   exampleEligibility?: Eligibility;
+  /** 지금 쪽(key). 화면(ResultScreen)이 들고 있어서 다시 계산해도 같은 쪽에 남는다 */
+  page?: string;
+  onPage?: (key: string) => void;
+  /** '새 금리로 다시 계산': 같은 입력으로 결과를 다시 받는다 (없으면 페이지를 다시 불러옴) */
+  onRecompute?: () => void;
 }) {
-  if (example) return <ExampleBody data={data} input={input as SimulationInput} eligibility={exampleEligibility ?? NO_ANSWERS} />;
-  return <MyResultBody data={data} input={input as SimulationInput} />;
+  const pager = { page, onPage, onRecompute };
+  if (example) return <ExampleBody data={data} input={input as SimulationInput} eligibility={exampleEligibility ?? NO_ANSWERS} pager={pager} />;
+  return <MyResultBody data={data} input={input as SimulationInput} pager={pager} />;
 }
 
-function MyResultBody({ data, input }: { data: ResultData; input: SimulationInput }) {
+type Pager = { page?: string; onPage?: (key: string) => void; onRecompute?: () => void };
+
+function MyResultBody({ data, input, pager }: { data: ResultData; input: SimulationInput; pager: Pager }) {
   const base = data.sim.data;
   const basePlan = planBase(input);
   // tax는 v1.7 서버면 늘 온다. 없으면 입력 값 (청년미래는 비웠으면 서버 기본값 min(저축액, 50만 원))
@@ -102,9 +114,11 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
     },
   });
   const { eligibility, setEligibility } = useEligibility();
-  const benefits = useBenefits(input, NO_ADJUSTMENTS, eligibility);
+  const benefits = useBenefits(activeInput, adjustments, eligibility);
   const [formOpen, setFormOpen] = useState(false);
-  const [page, setPage] = useState(0);
+  const [innerPage, setInnerPage] = useState<string | undefined>(undefined);
+  const page = pager.page ?? innerPage;
+  const setPage = pager.onPage ?? setInnerPage;
 
   const pages: ResultPage[] = [
     {
@@ -112,14 +126,26 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
       title: "결론",
       content: (
         <>
-          <SimpleHero result={base} />
+          <SimpleHero result={shown} base={ghost} />
           {data.sim.source === "mock" && <MockNote match={data.sim.mock} />}
         </>
       ),
     },
-    { key: "money", title: "모일 돈", content: <ChartPanel result={base} base={null} input={input} adjustments={NO_ADJUSTMENTS} /> },
-    { key: "caution", title: "조심할 점", content: <CautionStrip result={base} /> },
-    { key: "rates", title: "금리", content: <RealitySection result={base} /> },
+    {
+      key: "money",
+      title: "모일 돈",
+      content: (
+        <ChartPanel
+          result={shown}
+          base={ghost}
+          input={activeInput}
+          adjustments={adjusted.appliedAdjustments ?? action?.adjustments ?? NO_ADJUSTMENTS}
+          scenarioApplied={action !== null}
+        />
+      ),
+    },
+    { key: "caution", title: "조심할 점", content: <CautionStrip result={shown} /> },
+    ...(hasRates(base) ? [{ key: "rates", title: "금리", content: <RealitySection result={shown} onRecompute={pager.onRecompute} /> }] : []),
     {
       key: "plan",
       title: "바꿔 보기",
@@ -149,16 +175,8 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
           >
             <ActionComparison input={input} seed={base.seed} adjustments={adjustments} active={action !== null} onResult={setAction} />
           </PlanSection>
-          {/* 바꾼 뒤에만: 바꾼 계획의 그래프 (지금 계획은 회색 점선) */}
-          {ghost && (
-            <ChartPanel
-              result={shown}
-              base={ghost}
-              input={activeInput}
-              adjustments={adjusted.appliedAdjustments ?? action?.adjustments ?? NO_ADJUSTMENTS}
-              scenarioApplied={action !== null}
-            />
-          )}
+          {/* 바꾼 계획의 조심할 점: '이 배분으로 보기' · 칩을 누르면 적금 깨는 줄이 바로 바뀌는 걸 이 쪽에서 본다 */}
+          <CautionStrip result={shown} />
         </>
       ),
     },
@@ -174,7 +192,7 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
           onPick={(next) => {
             // 고른 배분으로 다시 계산한 가능성은 '바꿔 보기' 쪽에 나온다
             setAllocation(next);
-            setPage(PLAN_PAGE);
+            setPage("plan");
           }}
         />
       ),
@@ -238,12 +256,14 @@ function useRecommend(input: SimulationInput) {
   };
 }
 
-/** 내 결과 쪽 가운데 '바꿔 보기'의 자리 (MyResultBody의 pages 순서와 같게) */
-const PLAN_PAGE = 4;
+/** 금리 쪽을 넣을지: v1.8 서버가 계산에 쓴 금리 · 금리 시나리오를 줄 때만 */
+function hasRates(result: SimulateResult): boolean {
+  return Boolean(result.basis || result.rateScenarios);
+}
 const NO_ANSWERS: Eligibility = {};
 const NO_ADJUSTMENTS: Adjustments = {};
 
-function ExampleBody({ data, input, eligibility }: { data: ResultData; input: SimulationInput; eligibility: Eligibility }) {
+function ExampleBody({ data, input, eligibility, pager }: { data: ResultData; input: SimulationInput; eligibility: Eligibility; pager: Pager }) {
   const result = data.sim.data;
   const benefits = useBenefits(input, NO_ADJUSTMENTS, eligibility);
   const answered = Object.values(eligibility).some((v) => v !== null && v !== undefined);
@@ -260,7 +280,7 @@ function ExampleBody({ data, input, eligibility }: { data: ResultData; input: Si
     },
     { key: "money", title: "모일 돈", content: <ChartPanel result={result} base={null} input={input} adjustments={NO_ADJUSTMENTS} /> },
     { key: "caution", title: "조심할 점", content: <CautionStrip result={result} /> },
-    { key: "rates", title: "금리", content: <RealitySection result={result} /> },
+    ...(hasRates(result) ? [{ key: "rates", title: "금리", content: <RealitySection result={result} onRecompute={pager.onRecompute} /> }] : []),
     {
       key: "benefits",
       title: "혜택",
@@ -273,7 +293,7 @@ function ExampleBody({ data, input, eligibility }: { data: ResultData; input: Si
       ),
     },
   ];
-  return <ResultPager pages={pages} />;
+  return <ResultPager pages={pages} page={pager.page} onPage={pager.onPage} />;
 }
 
 /** 숫자 더 보기 (접힘): 원래 결과 화면의 자세한 블록. 지금 계획 기준 */
