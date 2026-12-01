@@ -37,6 +37,16 @@ describe("계획 바꿔 보기 막대", () => {
     expect(withSlider(base, "monthlySaving", 400_000, input.startMonth).monthlySaving).toBe(400_000);
   });
 
+  it("고정지출 막대는 그중 월세 아래로 내려가지 않는다 (서버가 바꾼 계획도 rentWithinFixed로 검사)", () => {
+    const fixed = (rent: number | null) => sliderSpecs(base, input.startMonth, rent).find((s) => s.key === "monthlyFixedExpense")!;
+    expect(fixed(null).min).toBe(0);
+    expect(fixed(500_000).min).toBe(500_000);
+    // 1만 원 칸에 맞춰 올리고, 지금 고정지출(95만 원)보다 높게 잡지는 않는다
+    expect(fixed(455_000).min).toBe(460_000);
+    expect(fixed(950_000).min).toBe(950_000);
+    expect(fixed(455_000).max).toBe(1_900_000);
+  });
+
   it("'이렇게 하면 좋아져요'를 누르면 그것만 바뀐다 (서버 Analyzer.levers와 같은 규칙)", () => {
     const change = (type: Parameters<typeof applyLever>[1]["type"], amount?: number) => planChanges(applyLever(base, { type, amount }), base);
     expect(change("REDUCE_VARIABLE_EXPENSE")).toEqual({ monthlyVariableExpense: 850_000 });

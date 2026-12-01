@@ -74,7 +74,7 @@ export function PlanSection({
   const changed = hasChanges(adjustments);
   const planChanged = hasChanges(planChanges(values, base));
   const [planOpen, setPlanOpen] = useState(false);
-  const specs = sliderSpecs(base, input.startMonth);
+  const specs = sliderSpecs(base, input.startMonth, input.expenses.monthlyRent);
   const actions = levers ? simpleActions(levers, currentProbability) : [];
   // 변동지출 칩이 보일 때만: 왜 그 금액인지 (서버 문장)
   const cutDetail = actions.some((a) => a.type === "REDUCE_VARIABLE_EXPENSE")
