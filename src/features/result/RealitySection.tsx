@@ -89,7 +89,10 @@ function RefreshRow({ onRecompute }: { onRecompute?: () => void }) {
   const [state, setState] = useState<{ busy: boolean; result: MarketRefreshResult | null; error: string | null }>({ busy: false, result: null, error: null });
   const refresh = () => {
     setState({ busy: true, result: null, error: null });
+    setState({ busy: true, result: null, error: null });
     api.marketRefresh().then(
+      ({ data }) => setState({ busy: false, result: data, error: null }),
+      (error: unknown) => setState({ busy: false, result: null, error: errorMessage(error) }),
       ({ data }) => setState({ busy: false, result: data, error: null }),
       (error: unknown) => setState({ busy: false, result: null, error: errorMessage(error) }),
     );
@@ -120,6 +123,7 @@ function RefreshRow({ onRecompute }: { onRecompute?: () => void }) {
       )}
       {state.error && (
         <span role="status" className="text-danger">
+          {state.error}
           {state.error}
         </span>
       )}

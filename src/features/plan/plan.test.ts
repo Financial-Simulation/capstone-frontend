@@ -3,6 +3,7 @@ import { goldenCaseByKey } from "@/mocks/golden";
 import type { RobustJobResult, SimulationInput } from "@/lib/types";
 import {
   EMERGENCY_CHOICES,
+  adjustedRequest,
   describeChanges,
   hasChanges,
   planBase,
@@ -46,6 +47,19 @@ describe("바꿔 볼 값 7개", () => {
     expect(describeChanges({ emergencyFirstAmount: 3_000_000 })).toBe("비상금 먼저 300만 원");
     expect(sameAdjustments({ monthlySaving: 400_000 }, { monthlySaving: 400_000 })).toBe(true);
     expect(sameAdjustments({ monthlySaving: 400_000 }, { monthlySaving: 400_000, breakThreshold: 1 })).toBe(false);
+  });
+
+  it("다시 계산할 요청: 빈 adjustments({})는 보내지 않는다 (서버가 '바꿀 값을 하나 이상 보내 주세요'로 400)", () => {
+    const seed = 20261007;
+    const cut = { monthlyVariableExpense: 850_000 };
+    // 시나리오 없이: 바꾼 값이 있을 때만
+    expect(adjustedRequest(s1, {}, seed)).toBeNull();
+    expect(adjustedRequest(s1, cut, seed)).toStrictEqual({ input: s1, seed, adjustments: cut });
+    // 막대를 바꾼 채 시나리오를 넣었으면: 그때 막대 값 그대로면 시나리오 결과를 쓰고, 지금 계획으로 되돌리면 시나리오만 보낸다
+    expect(adjustedRequest(s1, cut, seed, cut)).toBeNull();
+    expect(adjustedRequest(s1, {}, seed, cut)).toStrictEqual({ input: s1, seed });
+    // 시나리오를 먼저 넣고 막대를 바꾸면 바꾼 값을 함께 보낸다
+    expect(adjustedRequest(s1, { monthlySaving: 400_000 }, seed, {})).toStrictEqual({ input: s1, seed, adjustments: { monthlySaving: 400_000 } });
   });
 
   it("비상금 선택지", () => {

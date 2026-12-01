@@ -249,61 +249,61 @@ export const CHECKS: Check[] = [
     id: "simulate-s1",
     endpoint: "simulate",
     title: "기본 결과 · S1",
-    expect: () => "목표 확률 58.0% · 첫 문장에 '4,440만 원' (정답 파일 S1과 같아야 함)",
+    expect: () => "목표 확률 53.0% · 첫 문장에 '4,203만 원' (정답 파일 S1과 같아야 함. ECOS 키가 있으면 금리가 달라 조금 다름)",
     run: (signal) => api.simulate({ input: EXAMPLE_S1 }, { signal }),
     summarize: (d) => `목표 확률 ${formatPercent(d.goal.probability)} · ${d.headline}`,
-    verify: (d, r) => d.goal.probability === 58 && (r.source === "real" || r.mock?.exact === true),
+    verify: (d, r) => d.goal.probability === 53 && (r.source === "real" || r.mock?.exact === true),
   }),
   defineCheck({
     id: "simulate-t1",
     endpoint: "simulate",
-    title: "세금 (v1.7) · T1, S1 + 월세 50만 · 배분 30만/10만/10만",
-    expect: () => "목표 확률 66.1% · 돌려받는 세금 4,320,332원 · 세금 순이득 4,276,235원",
+    title: "세금 (v1.8) · T1, S1 + 월세 50만 · 배분 30만/10만/10만",
+    expect: () => "목표 확률 64.8% · 돌려받는 세금 4,185,708원 · 세금 순이득 4,140,930원",
     run: (signal) => api.simulate({ input: EXAMPLE_T1 }, { signal }),
     summarize: (d) =>
       d.tax
         ? `목표 확률 ${formatPercent(d.goal.probability)} · 돌려받는 세금 ${formatWon(d.tax.refundTotal)} · 세금 순이득 ${formatWon(d.tax.netBenefit)}`
         : `목표 확률 ${formatPercent(d.goal.probability)} · 세금(tax)이 없음 → v1.7 백엔드인지 확인`,
-    verify: (d) => d.goal.probability === 66.1 && d.tax?.netBenefit === 4_276_235,
+    verify: (d) => d.goal.probability === 64.8 && d.tax?.netBenefit === 4_140_930,
   }),
   defineCheck({
     id: "preview-s1",
     endpoint: "preview",
     title: "조절 미리보기 · S1, 변동지출 95만 → 85만 원",
-    expect: () => "58.0% → 70.5% (+12.5%p)",
+    expect: () => "53.0% → 67.8% (+14.8%p)",
     run: (signal) => api.preview({ input: EXAMPLE_S1, adjustments: { monthlyVariableExpense: 850_000 } }, { signal }),
     summarize: (d) =>
       `${formatPercent(d.current.probability)} → ${formatPercent(d.adjusted.probability)} (${formatPercentPoint(
         d.adjusted.probability - d.current.probability,
       )})`,
-    verify: (d) => d.current.probability === 58 && d.adjusted.probability === 70.5,
+    verify: (d) => d.current.probability === 53 && d.adjusted.probability === 67.8,
   }),
   defineCheck({
     id: "compare-s1",
     endpoint: "compare",
     title: "계획 비교 · S1, 비교 계획 3개",
-    expect: () => "지금 58.0% · 변동지출 70.5% · 비상금 먼저 · 목표 1년 늦추기",
+    expect: () => "지금 53.0% · 변동지출 67.8% · 비상금 먼저 52.4% · 목표 1년 늦추기 66.7%",
     run: (signal) => api.compare({ input: EXAMPLE_S1, plans: S1_PLANS }, { signal }),
     summarize: (d) => d.plans.map((p) => `${p.name} ${formatPercent(p.probability)}`).join(" · "),
-    verify: (d) => d.plans.length === 4 && d.plans[0].isBase && d.plans[1].probability === 70.5,
+    verify: (d) => d.plans.length === 4 && d.plans[0].isBase && d.plans[1].probability === 67.8,
   }),
   defineCheck({
     id: "reverse-s1",
     endpoint: "reverse",
     title: "역산 · S1, 목표 확률 70%",
-    expect: () => "변동지출을 월 10만 원 줄이면 70.5%",
+    expect: () => "변동지출을 월 15만 원 줄이면 73.0%",
     run: (signal) => api.reverse({ input: EXAMPLE_S1, targetProbability: 70 }, { signal }),
     summarize: (d) =>
       `지금 ${formatPercent(d.currentProbability)} · 변동지출 ${formatWon(d.requiredVariableExpenseCut?.amount)} 줄이면 ${formatPercent(
         d.requiredVariableExpenseCut?.probability,
       )} · 제안 ${d.levers.length}개`,
-    verify: (d) => d.currentProbability === 58 && d.requiredVariableExpenseCut?.amount === 100_000,
+    verify: (d) => d.currentProbability === 53 && d.requiredVariableExpenseCut?.amount === 150_000,
   }),
   defineCheck({
     id: "robust-s1",
     endpoint: "robust",
     title: "가능성 범위 · S1 (작업 시작 → 1초마다 확인)",
-    expect: () => "중앙값 66.4% (51.4%~83.5%)",
+    expect: () => "중앙값 61.8% (46.2%~80.0%)",
     run: async (signal, onProgress) => {
       const start = await api.startRobust({ input: EXAMPLE_S1, plans: S1_PLANS.slice(0, 1) }, { signal });
       onProgress(`작업 ${start.data.jobId} 시작`);
@@ -319,13 +319,13 @@ export const CHECKS: Check[] = [
       d.probability
         ? `${d.status} · 중앙값 ${formatPercent(d.probability.median)} (${formatPercent(d.probability.low)}~${formatPercent(d.probability.high)})`
         : `${d.status} · ${d.progress}%`,
-    verify: (d) => d.status === "DONE" && d.probability?.median === 66.4,
+    verify: (d) => d.status === "DONE" && d.probability?.median === 61.8,
   }),
   defineCheck({
     id: "recommend-s1",
     endpoint: "recommend",
-    title: "배분 추천 (v1.7) · S1",
-    expect: () => "혜택 최대: 청년미래 10만 · 청약 10만 · 연금저축 30만 원 → 57.4%, 세금 + 지원금 1,951,429원",
+    title: "배분 추천 (v1.8) · S1",
+    expect: () => "혜택 최대: 청년미래 10만 · 청약 10만 · 연금저축 30만 원 → 52.2%, 세금 + 지원금 1,926,951원",
     run: (signal) => api.recommendAllocation({ input: EXAMPLE_S1 }, { signal }),
     summarize: (d) => {
       const a = d.bestBenefit.allocation;
@@ -333,28 +333,28 @@ export const CHECKS: Check[] = [
         a.pensionMonthly,
       )} → ${formatPercent(d.bestBenefit.probability)}, ${formatWon(d.bestBenefit.totalBenefit)}`;
     },
-    verify: (d) => d.bestBenefit.totalBenefit === 1_951_429 && d.bestBenefit.probability === 57.4,
+    verify: (d) => d.bestBenefit.totalBenefit === 1_926_951 && d.bestBenefit.probability === 52.2,
   }),
   defineCheck({
     id: "reports-s1",
     endpoint: "reports",
-    title: "리포트 (v1.7) · S1, 비교 계획 1개",
-    expect: () => "모델 1.7 · 근거 15개 · 개선 포인트 3개 · 비교 2줄 (지금 계획 + 1개) · 세금 있음",
+    title: "리포트 (v1.8) · S1, 비교 계획 1개",
+    expect: () => "모델 1.8 · 근거 19개 · 개선 포인트 3개 · 비교 2줄 (지금 계획 + 1개) · 세금 있음",
     run: (signal) => api.report({ input: EXAMPLE_S1, plans: S1_PLANS.slice(0, 1), seed: null }, { signal }),
     summarize: (d) =>
       `모델 ${d.modelVersion} · 근거 ${d.parameters.length}개 · 개선 포인트 ${d.levers.length}개 · 비교 ${d.comparison.length}줄 · 세금 ${
         d.tax ? "있음" : "없음"
       } · ${d.generatedAt}`,
     verify: (d) =>
-      d.modelVersion === "1.7" && d.parameters.length === 15 && d.levers.length === 3 && d.comparison.length === 2 && !!d.tax,
+      d.modelVersion === "1.8" && d.parameters.length === 19 && d.levers.length === 3 && d.comparison.length === 2 && !!d.tax,
   }),
   defineCheck({
     id: "meta",
     endpoint: "meta",
     title: "근거·파라미터",
-    expect: () => "모델 1.7 · 2,000경로 · 근거 15개",
+    expect: () => "모델 1.8 · 2,000경로 · 근거 19개",
     run: (signal) => api.meta({ signal }),
     summarize: (d) => `모델 ${d.modelVersion} · ${d.paths.toLocaleString("ko-KR")}경로 · 근거 ${d.parameters.length}개`,
-    verify: (d) => d.modelVersion === "1.7" && d.paths === 2000 && d.parameters.length === 15,
+    verify: (d) => d.modelVersion === "1.8" && d.paths === 2000 && d.parameters.length === 19,
   }),
 ];

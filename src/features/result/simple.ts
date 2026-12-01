@@ -111,6 +111,8 @@ export function cautions(result: SimulateResult): Caution[] {
 
 export interface SimpleAction {
   type: Lever["type"];
+  /** 변동지출 줄이기: 서버가 찾은 금액(원) */
+  amount: number | null;
   label: string;
   /** "10번 중 8번쯤 모아요" */
   chance: string;
@@ -126,6 +128,7 @@ export function simpleActions(levers: Lever[], currentProbability: number): Simp
     .slice(0, TOP_ACTIONS)
     .map((lever) => ({
       type: lever.type,
+      amount: lever.amount ?? null,
       label: lever.label,
       chance: chancePhrase(lever.probability),
       change: `${Math.round(currentProbability)}% → ${Math.round(lever.probability)}%`,

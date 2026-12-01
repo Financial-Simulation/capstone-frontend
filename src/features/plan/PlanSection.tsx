@@ -74,8 +74,12 @@ export function PlanSection({
   const changed = hasChanges(adjustments);
   const planChanged = hasChanges(planChanges(values, base));
   const [planOpen, setPlanOpen] = useState(false);
-  const specs = sliderSpecs(base, input.startMonth);
+  const specs = sliderSpecs(base, input.startMonth, input.expenses.monthlyRent);
   const actions = levers ? simpleActions(levers, currentProbability) : [];
+  // 변동지출 칩이 보일 때만: 왜 그 금액인지 (서버 문장)
+  const cutDetail = actions.some((a) => a.type === "REDUCE_VARIABLE_EXPENSE")
+    ? levers?.find((l) => l.type === "REDUCE_VARIABLE_EXPENSE")?.detail ?? null
+    : null;
 
   const { plans: basket, setPlans } = useSavedPlans();
   const inBasket = basket.some((plan) => sameAdjustments(plan.adjustments, adjustments));
@@ -125,7 +129,7 @@ export function PlanSection({
                 <button
                   type="button"
                   onClick={() => {
-                    onValues(applyLever(base, a.type));
+                    onValues(applyLever(base, a));
                     setPlanOpen(true);
                   }}
                   className="rounded-full border border-line-strong bg-surface px-3 py-1.5 text-sm hover:border-primary hover:bg-primary-soft"
@@ -135,6 +139,7 @@ export function PlanSection({
               </li>
             ))}
           </ul>
+          {cutDetail && <p className="mt-2 text-xs text-ink-soft">변동지출은 {cutDetail}</p>}
         </div>
       )}
 
