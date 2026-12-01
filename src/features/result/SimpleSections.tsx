@@ -1,7 +1,7 @@
 /**
  * 결과 화면 첫 블록: 결론(SimpleHero) · 그래프 밑 조심할 점(CautionStrip). 문장은 simple.ts가 서버 값에서 고른다.
- * 계획을 바꾸면(막대) 바꾼 계획의 결과로 보여 주고, 지금 계획과의 차이를 한 줄 붙인다.
  */
+import { More } from "./ResultPager";
 import { LEVEL_LABELS } from "./result";
 import { cautions, outOfTen, simpleSummary, type Caution } from "./simple";
 import type { SimulateResult } from "@/lib/types";
@@ -36,11 +36,15 @@ export function SimpleHero({ result, base }: { result: SimulateResult; base?: Si
           <li key={i} aria-hidden className={`h-3 rounded-sm ${i < filled ? style.bar : "bg-line"}`} />
         ))}
       </ol>
-      <ul className="mt-4 space-y-1 text-[15px] text-ink">
-        {s.lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
+      {s.lines.length > 0 && (
+        <More label="얼마나 모이나요?">
+          <ul className="space-y-1 text-[15px] text-ink">
+            {s.lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </More>
+      )}
     </section>
   );
 }
@@ -54,8 +58,9 @@ const CAUTION_DOT: Record<Caution["tone"], string> = {
 /** 조심할 점: 그래프 바로 밑에 작은 줄 2~3개 (멘토 피드백 11/16) */
 export function CautionStrip({ result }: { result: SimulateResult }) {
   return (
-    <section aria-label="조심할 점" className="rounded-xl border border-line bg-surface px-5 py-3">
-      <ul className="space-y-1.5 text-sm">
+    <section aria-labelledby="caution-title" className="rounded-xl border border-line bg-surface px-5 py-4">
+      <h2 id="caution-title" className="text-base font-bold">조심할 점</h2>
+      <ul className="mt-3 space-y-2 text-[15px]">
         {cautions(result).map((c) => (
           <li key={c.key} className="flex gap-2">
             <span aria-hidden className={`mt-1.5 size-2 shrink-0 rounded-full ${CAUTION_DOT[c.tone]}`} />

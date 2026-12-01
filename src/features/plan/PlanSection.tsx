@@ -114,7 +114,7 @@ export function PlanSection({
             </span>
           </>
         ) : (
-          <span className="text-ink-soft">막대를 움직이면 그래프가 바로 바뀌어요.</span>
+          <span className="text-ink-soft">막대를 움직이면 가능성이 바로 바뀌어요.</span>
         )}
       </p>
 

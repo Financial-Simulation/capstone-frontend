@@ -77,11 +77,11 @@ export function ChartPanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1 basis-72">
           <h2 className="text-base font-bold">앞으로 모을 돈</h2>
-          <p className="mt-1 text-sm text-ink-soft">
-            {kind === null
-              ? `가능한 미래 ${result.paths.toLocaleString("ko-KR")}가지를 계산했어요. 버튼으로 하나씩 볼 수 있어요.`
-              : `${result.paths.toLocaleString("ko-KR")}가지 중 '${KIND_LABELS[kind].title}'(${KIND_LABELS[kind].sub}) 미래 하나를 한 달씩 보여 드려요.`}
-          </p>
+          {kind !== null && (
+            <p className="mt-1 text-sm text-ink-soft">
+              {`${result.paths.toLocaleString("ko-KR")}가지 중 '${KIND_LABELS[kind].title}'(${KIND_LABELS[kind].sub}) 미래 하나를 한 달씩 보여 드려요.`}
+            </p>
+          )}
         </div>
         <div className="flex overflow-hidden rounded-lg border border-line-strong text-sm" role="group" aria-label="미래 고르기">
           {[null, ...KINDS].map((k) => (
