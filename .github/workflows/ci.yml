@@ -1,0 +1,32 @@
+# PR과 main에 올라온 코드마다 타입 검사 · 린트 · 테스트(npm run check)와 배포 빌드(npm run build)를 돌린다.
+# Node는 Netlify(netlify.toml)와 같은 22. 빌드에 환경 값은 넣지 않는다 (기본: 전부 실제 API, /dev 닫힘).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-build:
+    name: check · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build

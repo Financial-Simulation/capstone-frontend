@@ -27,6 +27,8 @@ git commit -m "feat: 리포트 저장 화면과 인쇄 (5단계)" -m "- 결과 �
 3. 바꾼 화면을 직접 눌러 보기: 데스크톱과 휴대폰 폭 390px (Chrome 개발자 도구의 기기 모드). [`docs/qa-checklist.md`](docs/qa-checklist.md)에서 그 부분
 4. 화면 문장이나 규칙을 바꿨으면 README와 [`docs/refactor-plan.md`](docs/refactor-plan.md)도 같이 고쳐요
 
+1 · 2는 PR을 올리면 GitHub Actions(`.github/workflows/ci.yml`)도 돌려요. PR의 `CI / check · build`가 초록이어야 합쳐요.
+
 ## PR
 
 - 제목은 커밋과 같은 형식으로 써요. 본문에는 무엇을 · 왜 · 어떻게 확인했는지 적고, 화면이 바뀌면 스크린샷을 붙여요.
