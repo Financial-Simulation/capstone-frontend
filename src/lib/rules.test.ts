@@ -109,6 +109,13 @@ describe("v1.7 칸: 세전 연봉 · 그중 월세 · 상품별 배분 (서버 �
     expect(checkFields({ expenses: { monthlyRent: -1 } })).toEqual({ "expenses.monthlyRent": MESSAGES.nonNegative });
   });
 
+  it("월세 계약 남은 기간 0~24개월 (v1.8, 백엔드 @Min 0 @Max 24)", () => {
+    expect(checkFields({ expenses: { rentMonthsLeft: 0 } })).toEqual({});
+    expect(checkFields({ expenses: { rentMonthsLeft: 24 } })).toEqual({});
+    expect(checkFields({ expenses: { rentMonthsLeft: 30 } })).toEqual({ "expenses.rentMonthsLeft": "0~24개월 사이로 입력해 주세요" });
+    expect(checkFields({ expenses: { rentMonthsLeft: -1 } })).toEqual({ "expenses.rentMonthsLeft": MESSAGES.rentMonthsLeftRange });
+  });
+
   it("상품별 배분: 청년미래 · 청약 월 50만 원, 연금저축 월 150만 원까지", () => {
     expect(checkFields({ savingPlan: { policyMonthly: 500_000, housingMonthly: 500_000, pensionMonthly: 1_500_000 } })).toEqual(
       {},

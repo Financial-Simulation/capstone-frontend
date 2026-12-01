@@ -27,7 +27,7 @@ describe("정답 파일 (v1.7)", () => {
   it("T1~T3은 세금 칸이 들어간 입력", () => {
     const t1 = goldenCaseByKey("T1")!;
     expect(t1.input.expenses.monthlyRent).toBe(500_000);
-    expect(t1.simulate.tax).toMatchObject({ refundTotal: 4_320_332, netBenefit: 4_276_268 });
+    expect(t1.simulate.tax).toMatchObject({ refundTotal: 4_185_708, netBenefit: 4_140_930 });
     // T3: 배분 합(65만)이 월 저축액(55만)보다 커서 뒤 상품(연금저축)을 줄였다
     expect(goldenCaseByKey("T3")!.simulate.tax?.allocation).toEqual({
       policyMonthly: 300_000,
@@ -39,10 +39,10 @@ describe("정답 파일 (v1.7)", () => {
 
   it("S1은 명세 예시와 같다", () => {
     const s1 = goldenCaseByKey("S1")!;
-    expect(s1.simulate.goal.probability).toBe(58);
-    expect(s1.simulate.headline).toContain("4,440만 원");
+    expect(s1.simulate.goal.probability).toBe(53);
+    expect(s1.simulate.headline).toContain("4,203만 원");
     expect(s1.preview.adjustments).toEqual({ monthlyVariableExpense: 850000 });
-    expect(s1.preview.adjusted.probability).toBe(70.5);
+    expect(s1.preview.adjusted.probability).toBe(67.8);
   });
 });
 
@@ -138,10 +138,10 @@ describe("같은 입력 찾기 (엔진이 쓰는 값으로)", () => {
     const s1 = goldenCaseByKey("S1")!.simulate;
     const shifted = shiftDates(s1, -1);
     expect(shifted.startMonth).toBe("2026-10");
-    expect(shifted.goal.medianReachDate).toBe("2031-05");
+    expect(shifted.goal.medianReachDate).toBe("2031-08");
     expect(shifted.bands[0].month).toBe("2026-10");
-    expect(shifted.risks.debt.medianFirstDate).toBe("2028-03");
-    expect(shifted.goal.probability).toBe(58);
+    expect(shifted.risks.debt.medianFirstDate).toBe("2028-02");
+    expect(shifted.goal.probability).toBe(53);
     expect(shifted.headline).toBe(s1.headline);
     expect(shiftDates(s1, 0)).toBe(s1);
   });

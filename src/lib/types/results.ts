@@ -153,6 +153,46 @@ export interface SimulateResult {
   tax?: TaxResult;
   eventMarkers?: EventMarker[];
   warnings?: ApiWarning[];
+  /** v1.8: 계산에 쓴 금리 (한국은행 자동 갱신) */
+  basis?: RateBasis;
+  /** v1.8: 금리가 내린 미래 vs 오른 미래 (금리 경로가 꺼져 있으면 null) */
+  rateScenarios?: RateScenarios | null;
+}
+
+/** 금리는 연 % (소수 2자리). source: ECOS 한국은행 자동 갱신으로 받은 값 · FILE 서버 기본값(params.json) */
+export interface RateBasis {
+  rateMonth: YearMonth | null;
+  depositRate: number | null;
+  baseRate: number | null;
+  generalRate: number;
+  liquidRate: number;
+  overdraftRate: number;
+  source: "ECOS" | "FILE" | (string & {});
+}
+
+/** POST /api/market/refresh (v1.8 '지금 갱신'). enabled: 서버에 ECOS 키가 있는지, refreshed: 이번에 실제로 받았는지 */
+export interface MarketRefreshResult {
+  enabled: boolean;
+  refreshed: boolean;
+  /** 지금 계산에 쓰는 한국은행 값의 기준 달 (받은 적 없으면 null) */
+  asOf: YearMonth | null;
+  message: string;
+}
+
+/** 같은 2,000개 미래를 목표 시점까지 평균 예금 금리로 줄 세워 낮은 3분의 1(low) · 높은 3분의 1(high) */
+export interface RateScenarios {
+  low: RateScenario;
+  high: RateScenario;
+  /** high − low (%p) */
+  differencePp: number;
+}
+
+export interface RateScenario {
+  paths: number;
+  /** 그 미래들의 평균 예금 금리 (연 %) */
+  averageRate: number;
+  /** 목표 달성 확률 (%) */
+  probability: number;
 }
 
 // ===== 계획 조정값 (preview · compare · robust · reports) =====
@@ -300,6 +340,10 @@ export type LeverType =
 export interface Lever {
   type: LeverType;
   label: string;
+  /** (v1.8) REDUCE_VARIABLE_EXPENSE: 줄이는 금액(원). 서버가 입력마다 찾은 '효율 좋은 지점'. 다른 종류 · 예전 서버는 없음 */
+  amount?: number | null;
+  /** (v1.8) 왜 그 금액인지 한 줄 ("16만 원까지는 1만 원 줄일 때마다 약 2.0%p씩, …") */
+  detail?: string | null;
   probability: number;
   diff: number;
   /** 차이가 2%p 미만 → '거의 차이 없음' */

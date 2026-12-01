@@ -27,6 +27,7 @@ export const ENDPOINTS = [
   "meta",
   "story",
   "benefits",
+  "market",
 ] as const;
 
 export type Endpoint = (typeof ENDPOINTS)[number];
@@ -48,6 +49,7 @@ export const ENDPOINT_LABELS: Record<Endpoint, string> = {
   meta: "GET /meta",
   story: "POST /simulate/story (데모)",
   benefits: "POST /benefits",
+  market: "POST /market/refresh (지금 갱신)",
 };
 
 /** 아무 데서도 정하지 않은 엔드포인트는 실제 API */

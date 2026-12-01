@@ -77,12 +77,12 @@ describe("담은 계획 비교 (/compare) · 결론이 같은지 (/robust)", () 
   it("S1 비교 표", () => {
     const rows = planCompareRows(golden("S1").compare);
     expect(rows.map((r) => [r.name, r.probability, r.diff?.text ?? null])).toEqual([
-      ["지금 계획", "58.0%", null],
-      ["변동지출 10만 원 줄이기", "70.5%", "+12.5%p"],
+      ["지금 계획", "53.0%", null],
+      ["변동지출 10만 원 줄이기", "67.8%", "+14.9%p"],
       ["비상금 300만 원 먼저", expect.any(String), expect.any(String)],
       ["목표 1년 늦추기", expect.any(String), expect.any(String)],
     ]);
-    expect(rows[0]).toMatchObject({ debt: "18.9%", worst: "−1,568만 원", earlyTermination: "43.9%", subsidy: "57만 원" });
+    expect(rows[0]).toMatchObject({ debt: "19.0%", worst: "−1,599만 원", earlyTermination: "46.1%", subsidy: "54만 원" });
   });
 
   it("S1: 60번 중 몇 번 같은 결론인지", () => {
@@ -90,7 +90,7 @@ describe("담은 계획 비교 (/compare) · 결론이 같은지 (/robust)", () 
     expect(robustPlanLines(job)).toEqual([
       {
         name: "변동지출 10만 원 줄이기",
-        text: "가정을 60가지로 바꿔도 지금 계획보다 나은 결론이 60번 중 60번 유지돼요 (차이 가운데 +11.4%p, 95% 범위 4.3~15.8%p).",
+        text: "가정을 60가지로 바꿔도 지금 계획보다 나은 결론이 60번 중 60번 유지돼요 (차이 가운데 +13.7%p, 95% 범위 6.2~20.9%p).",
       },
     ]);
   });

@@ -43,11 +43,11 @@ describe("정답 파일 대조 (백엔드 자리에 가짜 응답)", () => {
     expect(await compareWithGolden(s1, "simulate", signal())).toMatchObject({ status: "same" });
 
     const changed = structuredClone(s1.simulate);
-    changed.goal.probability = 57.9;
+    changed.goal.probability = 52.9;
     vi.stubGlobal("fetch", respond(changed));
     expect(await compareWithGolden(s1, "simulate", signal())).toMatchObject({
       status: "different",
-      difference: { path: "goal.probability", expected: 58, actual: 57.9 },
+      difference: { path: "goal.probability", expected: 53, actual: 52.9 },
     });
   });
 
