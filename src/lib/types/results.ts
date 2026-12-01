@@ -340,6 +340,10 @@ export type LeverType =
 export interface Lever {
   type: LeverType;
   label: string;
+  /** (v1.8) REDUCE_VARIABLE_EXPENSE: 줄이는 금액(원). 서버가 입력마다 찾은 '효율 좋은 지점'. 다른 종류 · 예전 서버는 없음 */
+  amount?: number | null;
+  /** (v1.8) 왜 그 금액인지 한 줄 ("16만 원까지는 1만 원 줄일 때마다 약 2.0%p씩, …") */
+  detail?: string | null;
   probability: number;
   diff: number;
   /** 차이가 2%p 미만 → '거의 차이 없음' */

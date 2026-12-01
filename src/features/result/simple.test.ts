@@ -72,9 +72,11 @@ describe("이렇게 하면 좋아져요", () => {
     const actions = simpleActions(golden("T1").reverse.levers, 64.8);
     expect(actions.map((a) => [a.chance, a.change])).toEqual([
       ["10번 중 7번쯤 모아요", "65% → 74%"],
-      ["10번 중 7번쯤 모아요", "65% → 74%"],
+      ["10번 중 7번쯤 모아요", "65% → 73%"],
       ["10번 중 7번쯤 모아요", "65% → 70%"],
     ]);
+    // 변동지출 칩은 서버가 찾은 금액(효율 좋은 지점)을 그대로 넘긴다: T1은 8만 원
+    expect(actions.find((a) => a.type === "REDUCE_VARIABLE_EXPENSE")).toMatchObject({ label: "변동지출을 월 8만 원 줄이기", amount: 80_000 });
   });
 
   it("E5: 오르는 것이 없으면 빈 목록", () => {
