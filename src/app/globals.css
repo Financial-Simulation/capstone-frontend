@@ -60,6 +60,13 @@
   }
 }
 
+/* 결과 화면(04)은 가로 1400px부터 본문(max-w-5xl)보다 넓게 펼친다 (ResultScreen의 data-result-wide). 머리글 · 꼬리글도 같은 폭으로 맞춘다 */
+@media (min-width: 1400px) {
+  body:has([data-result-wide]) :is(header, footer) > div {
+    max-width: calc(min(1480px, 100vw - 3rem) + 2rem);
+  }
+}
+
 /* 인쇄 (리포트 저장 → 'PDF로 저장'): A4, 흰 바탕. 머리글 · 꼬리글 · 버튼은 print:hidden으로 뺀다 */
 @media print {
   @page {

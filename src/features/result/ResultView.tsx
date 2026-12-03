@@ -5,8 +5,10 @@
  *
  * 배치 (조민석 배치안 11/18 · 멘토 피드백 11/10 · 11/16):
  *  결론(SimpleHero)
- *  [왼쪽: 그래프 + 미래 다시 보기(ChartPanel) · 조심할 점(CautionStrip) · 금리가 바뀌면?(RealitySection, v1.8), 화면에 고정 | 오른쪽(스크롤): 계획 바꿔 보기(PlanSection) · 상품별로 나눠 보기(원그래프 3개)]
- *  받을 수 있는 혜택(카드) · 혜택 질문(접힘) · 숫자 더 보기(접힘)
+ *  [왼쪽(크게): 그래프 + 미래 다시 보기(ChartPanel) · 조심할 점(CautionStrip) · 금리가 바뀌면?(RealitySection, v1.8) | 오른쪽: 계획 바꿔 보기(PlanSection) · 상품별로 나눠 보기(원그래프 3개)]
+ *   넓은 화면(1024px~)에서는 스크롤해도 오른쪽이 머리띠 아래에 붙어 따라온다 (이 두 칸 안에서만, 화면보다 길면 오른쪽 안에서 스크롤).
+ *   1400px부터는 결과 화면이 본문 폭보다 넓어져(ResultScreen) 왼쪽이 커지고 오른쪽은 옆 여백 자리(25rem)에 선다.
+ *  받을 수 있는 혜택(카드) · 혜택 질문(접힘) · 숫자 더 보기(접힘): 여기부터는 오른쪽이 따라오지 않는다
  * 막대를 움직이면 바꾼 계획으로 다시 계산해(use-adjusted.ts) 결론 · 그래프 · 조심할 점 · 혜택이 바로 바뀐다. 그래프에는 지금 계획을 회색 점선으로 남긴다.
  * 자세한 숫자(1·3·5·10년 표 · 위험 · 세금 카드 · 적금 깬 이유 · 바꿔 본 것 전체와 70% 역산 · 가능성 범위 · 입력값과 가정)는 '숫자 더 보기'와 리포트(/report)에.
  * v1.7 블록(가능성 범위 · 세금 · 상품별로 나눠 보기 · 계획 바꿔 보기)은 내 계획에만 붙인다 (04-E 예시는 example, 명세서 v1.7 9.1).
@@ -107,7 +109,7 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
     <div className="space-y-5">
       <SimpleHero result={shown} base={ghost} />
       {data.sim.source === "mock" && <MockNote match={data.sim.mock} />}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:items-start lg:max-[1399px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] min-[1400px]:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="min-w-0 space-y-5">
           {move && <div role="status" className="border-l-4 border-primary bg-primary-soft px-4 py-3">
             <p className="text-sm font-bold">이사 후 현금이 가장 적은 달</p>
@@ -126,27 +128,28 @@ function MyResultBody({ data, input }: { data: ResultData; input: SimulationInpu
           <CautionStrip result={shown} />
           <RealitySection result={shown} />
         </div>
-        {/* 오른쪽은 왼쪽 높이에 맞추고 안에서 스크롤 */}
-        <div className="relative min-h-[28rem] min-w-0">
-          <div className="space-y-5 lg:absolute lg:inset-0 lg:overflow-y-auto lg:pr-1">
-            <PlanSection
-              input={input}
-              values={values}
-              onValues={setValues}
-              baseAllocation={baseAllocation}
-              onAllocation={setAllocation}
-              adjustments={adjustments}
-              levers={data.reverse?.data.levers ?? null}
-              currentProbability={base.goal.probability}
-              adjustedProbability={!adjusted.loading ? (adjusted.result ?? action?.result)?.goal.probability ?? null : null}
-              loading={adjusted.loading}
-              error={adjusted.error}
-            >
-              <ActionComparison input={input} seed={base.seed} adjustments={adjustments} active={action !== null} onResult={setAction} />
-            </PlanSection>
-            <AllocationSection result={base} recommend={recommend.data} error={recommend.error} allocation={fitted} onPick={setAllocation} />
-          </div>
-        </div>
+        {/* 오른쪽은 스크롤해도 머리띠(h-14) 아래에 붙어 따라온다. 이 두 칸이 끝나면(받을 수 있는 혜택부터) 같이 올라가고, 화면보다 길면 안에서 스크롤 */}
+        <aside
+          aria-label="계획 바꿔 보기 · 상품별로 나눠 보기"
+          className="min-w-0 space-y-5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh_-_6rem)] lg:overflow-y-auto lg:pr-1"
+        >
+          <PlanSection
+            input={input}
+            values={values}
+            onValues={setValues}
+            baseAllocation={baseAllocation}
+            onAllocation={setAllocation}
+            adjustments={adjustments}
+            levers={data.reverse?.data.levers ?? null}
+            currentProbability={base.goal.probability}
+            adjustedProbability={!adjusted.loading ? (adjusted.result ?? action?.result)?.goal.probability ?? null : null}
+            loading={adjusted.loading}
+            error={adjusted.error}
+          >
+            <ActionComparison input={input} seed={base.seed} adjustments={adjustments} active={action !== null} onResult={setAction} />
+          </PlanSection>
+          <AllocationSection result={base} recommend={recommend.data} error={recommend.error} allocation={fitted} onPick={setAllocation} />
+        </aside>
       </div>
       <BenefitsSection
         result={benefits.result?.data ?? null}
