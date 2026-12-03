@@ -42,9 +42,8 @@ export function ResultScreen() {
   if (result.status === "failed" || !result.data) return <Failed error={result.error} onRetry={result.retry} />;
 
   return (
-    // 1400px부터는 본문 폭(max-w-5xl)보다 넓게 펼쳐, 왼쪽 그래프를 키우고 계획 바꿔 보기를 옆 여백 자리에 둔다 (ResultView).
-    // 머리글 · 꼬리글은 data-result-wide를 보고 같은 폭으로 맞춘다 (globals.css)
-    <div data-result-wide className="space-y-6 min-[1400px]:mx-[calc((100%_-_min(1480px,_100vw_-_3rem))_/_2)]">
+    // 넓은 화면(1400px~)에서는 계획 바꿔 보기를 본문 오른쪽 여백에 둔다 (ResultView). 여백이 모자라면 본문 · 머리글을 조금 왼쪽으로 민다 (globals.css의 data-result-root)
+    <div data-result-root className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-primary">04</p>
