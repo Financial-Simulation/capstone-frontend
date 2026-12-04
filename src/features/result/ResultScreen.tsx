@@ -42,7 +42,8 @@ export function ResultScreen() {
   if (result.status === "failed" || !result.data) return <Failed error={result.error} onRetry={result.retry} />;
 
   return (
-    <div className="space-y-6">
+    // 넓은 화면(1400px~)에서는 계획 바꿔 보기를 본문 오른쪽 여백에 둔다 (ResultView). 여백이 모자라면 본문 · 머리글을 조금 왼쪽으로 민다 (globals.css의 data-result-root)
+    <div data-result-root className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-primary">04</p>

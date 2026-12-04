@@ -68,7 +68,8 @@ export function ChartPanel({
   const events = eventMarks(input);
   // 레이스 캐릭터(코인 · 장비 · 모습)는 저장한 입력이 아니라 지금 보여 주는 결과의 입력 + 바꾼 값으로
   const runnerInput = useMemo(() => runnerInputOf(input, adjustments), [input, adjustments]);
-  const [kind, setKind] = useState<StoryKind | null>("MIDDLE");
+  // 처음에는 [전체 범위](출발선 + '레이스 시작'). 중간 미래는 버튼이나 '레이스 시작'을 눌러야 재생된다
+  const [kind, setKind] = useState<StoryKind | null>(null);
   const story = useStoryData(kind !== null ? input : null, adjustments, result.seed);
   const current = story.data?.stories.find((s) => s.kind === kind) ?? null;
 

@@ -60,6 +60,25 @@
   }
 }
 
+/*
+ * 결과 화면(04): 가로 1400px부터 계획 바꿔 보기 · 상품별로 나눠 보기를 본문 오른쪽 여백에 둔다 (ResultView).
+ * 본문(max-w-5xl 안쪽 62rem) 폭은 그대로 두고, 칸 폭은 여백에 맞춰 21.25~25rem(340~400px).
+ * 여백이 칸 + 사이(1.25rem) + 가장자리(1rem)보다 좁으면 본문 · 머리글 · 꼬리글을 모자란 만큼만 왼쪽으로 민다.
+ */
+@media (min-width: 1400px) {
+  body:has([data-result-root]) {
+    --result-gutter: calc((100vw - 62rem) / 2);
+    --result-panel: clamp(21.25rem, var(--result-gutter) - 2.25rem, 25rem);
+    --result-shift: max(0rem, var(--result-panel) + 2.25rem - var(--result-gutter));
+  }
+
+  [data-result-root],
+  body:has([data-result-root]) :is(header, footer) > div {
+    position: relative;
+    left: calc(-1 * var(--result-shift));
+  }
+}
+
 /* 인쇄 (리포트 저장 → 'PDF로 저장'): A4, 흰 바탕. 머리글 · 꼬리글 · 버튼은 print:hidden으로 뺀다 */
 @media print {
   @page {
